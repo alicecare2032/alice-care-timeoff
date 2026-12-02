@@ -655,6 +655,7 @@
             const body = {
                 model: 'remove-bg',
                 ephemeral: true,   // nothing saved to your Leonardo library
+                public: false,     // required by the API; keeps results off the public feed
                 base64: true,      // return the result inline as dataB64
                 parameters: {
                     size: 'auto',
@@ -685,6 +686,11 @@
             }
 
             // Leonardo often returns HTTP 200 with an errors[] array, so check both
+            // Errors may arrive as a bare array or inside an errors[] field
+            const errs = Array.isArray(data) ? data : data.errors;
+            if (Array.isArray(errs) && errs.length && errs[0]?.message) {
+                throw new Error(`Background removal failed: ${errs.map(e => e.message).join('; ')}`);
+            }
             if (!response.ok || data.errors?.length) {
                 const msg = data.errors?.[0]?.message || data.error || `HTTP ${response.status}`;
                 throw new Error(`Background removal failed: ${msg}`);
