@@ -384,7 +384,7 @@
 
         <div class="api-key-section">
             <label for="apiKey">Leonardo.Ai API Key:</label>
-            <input type="password" id="apiKey" placeholder="b0678c49-8496-44f1-87c7-f660bae25ccf">
+            <input type="password" id="apiKey" placeholder="Enter your Leonardo.Ai API key">
             <small>Create your key on the API Access page at <a href="https://app.leonardo.ai/api-access" target="_blank">app.leonardo.ai</a> (about $0.10 per image)</small>
         </div>
 
@@ -436,7 +436,7 @@
         // ============================================
         // PASTE YOUR API KEY HERE (between the quotes)
         // ============================================
-        const PERMANENT_API_KEY = 'b0678c49-8496-44f1-87c7-f660bae25ccf';  // <-- Paste your Leonardo.Ai API key here
+        const PERMANENT_API_KEY = 'b0678c49-8496-44f1-87c7-f660bae25ccf';  // Leonardo.Ai API key
         // ============================================
 
         const fileInput = document.getElementById('fileInput');
@@ -690,19 +690,52 @@
                 throw new Error(`Background removal failed: ${msg}`);
             }
 
-            const result = data.results?.[0];
-            if (!result) throw new Error('Background removal returned no image');
+            // Log the response shape (long base64 strings shortened) for troubleshooting
+            console.log('Leonardo response:', JSON.stringify(data, (k, v) =>
+                typeof v === 'string' && v.length > 200 ? v.slice(0, 60) + `...(${v.length} chars)` : v, 2));
 
-            if (data.cost) console.log(`Leonardo cost: ${data.cost.amount} ${data.cost.unit}`);
+            const cost = findKey(data, 'cost');
+            if (cost) console.log(`Leonardo cost: ${cost.amount} ${cost.unit}`);
 
-            if (result.dataB64) {
-                return base64ToBlob(result.dataB64, result.contentType || 'image/png');
+            // The image may sit at different depths, so search the whole response
+            const b64 = findKey(data, 'dataB64') || findKey(data, 'base64Data') || findKey(data, 'b64');
+            if (typeof b64 === 'string' && b64.length > 100) {
+                return base64ToBlob(b64.replace(/^data:[^,]+,/, ''), 'image/png');
             }
-            if (result.url) {
-                const imgRes = await fetch(result.url);
+
+            const url = findImageUrl(data);
+            if (url) {
+                const imgRes = await fetch(url);
+                if (!imgRes.ok) throw new Error(`Could not download result image (HTTP ${imgRes.status})`);
                 return await imgRes.blob();
             }
-            throw new Error('Background removal returned an unexpected response');
+
+            throw new Error('Background removal returned no image. Response keys: ' +
+                Object.keys(data).join(', ') + ' (see console for full response)');
+        }
+
+        // Depth-first search for the first value stored under a given key
+        function findKey(obj, key) {
+            if (!obj || typeof obj !== 'object') return undefined;
+            if (key in obj && obj[key] != null) return obj[key];
+            for (const v of Object.values(obj)) {
+                const found = findKey(v, key);
+                if (found !== undefined) return found;
+            }
+            return undefined;
+        }
+
+        // Find the first http(s) URL in the response under url/imageUrl style keys
+        function findImageUrl(obj) {
+            if (!obj || typeof obj !== 'object') return null;
+            for (const [k, v] of Object.entries(obj)) {
+                if (typeof v === 'string' && /^https?:\/\//.test(v) && /url/i.test(k)) return v;
+            }
+            for (const v of Object.values(obj)) {
+                const found = findImageUrl(v);
+                if (found) return found;
+            }
+            return null;
         }
 
         function resizeAndDisplay(imageBlob) {
