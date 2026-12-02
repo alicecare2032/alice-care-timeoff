@@ -383,9 +383,8 @@
         </div>
 
         <div class="api-key-section">
-            <label for="apiKey">Leonardo.Ai API Key:</label>
-            <input type="password" id="apiKey" placeholder="Enter your Leonardo.Ai API key">
-            <small>Create your key on the API Access page at <a href="https://app.leonardo.ai/api-access" target="_blank">app.leonardo.ai</a> (about $0.10 per image)</small>
+            <label>Background Removal: Free, runs in your browser</label>
+            <small id="modelStatus">No API key needed. Photos never leave this computer. The AI model (about 40 MB) downloads once on first use, then loads from cache.</small>
         </div>
 
         <div class="upload-area" id="uploadArea">
@@ -433,11 +432,19 @@
     </div>
 
     <script>
-        // ============================================
-        // PASTE YOUR API KEY HERE (between the quotes)
-        // ============================================
-        const PERMANENT_API_KEY = 'b0678c49-8496-44f1-87c7-f660bae25ccf';  // Leonardo.Ai API key
-        // ============================================
+        // Free in-browser background removal (IMG.LY, no API key)
+        const BG_LIB_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+        let bgLib = null;
+        async function getBgLib() {
+            if (!bgLib) bgLib = await import(BG_LIB_URL);
+            return bgLib;
+        }
+
+        // Clear any old saved API keys from this browser
+        try {
+            localStorage.removeItem('leonardoApiKey');
+            localStorage.removeItem('removeBgApiKey');
+        } catch (e) {}
 
         const fileInput = document.getElementById('fileInput');
         const uploadArea = document.getElementById('uploadArea');
@@ -446,7 +453,6 @@
         const processedCanvas = document.getElementById('processedPreview');
         const downloadBtn = document.getElementById('downloadBtn');
         const statusMessage = document.getElementById('statusMessage');
-        const apiKeyInput = document.getElementById('apiKey');
 
         // Face detection models loaded flag
         let modelsLoaded = false;
@@ -467,21 +473,6 @@
         // Initialize face detection when page loads
         window.addEventListener('load', () => {
             loadFaceDetectionModels();
-        });
-
-        // Load API key (permanent key takes priority)
-        if (PERMANENT_API_KEY) {
-            apiKeyInput.value = PERMANENT_API_KEY;
-        } else {
-            const savedApiKey = localStorage.getItem('leonardoApiKey');
-            if (savedApiKey) {
-                apiKeyInput.value = savedApiKey;
-            }
-        }
-
-        // Save API key to localStorage when it changes
-        apiKeyInput.addEventListener('change', () => {
-            localStorage.setItem('leonardoApiKey', apiKeyInput.value.trim());
         });
 
         // Drag and drop handlers
@@ -516,14 +507,6 @@
         }
 
         async function handleFile(file) {
-            const apiKey = apiKeyInput.value.trim();
-            
-            if (!apiKey) {
-                alert('Please enter your Leonardo.Ai API key first!');
-                apiKeyInput.focus();
-                return;
-            }
-
             // Show preview section
             previewSection.classList.add('active');
             
@@ -544,8 +527,8 @@
                 
                 showStatus('⏳ Removing background...', 'processing');
                 
-                // Step 2: Remove background using Leonardo.Ai API
-                const noBgBlob = await removeBackground(croppedBlob, apiKey);
+                // Step 2: Remove background in the browser (free)
+                const noBgBlob = await removeBackground(croppedBlob);
                 
                 showStatus('⏳ Resizing to 200x200...', 'processing');
                 
@@ -614,7 +597,7 @@
                     }
 
                     // Set canvas to square. Cap at 800px: the final image is only
-                    // 200x200, and a smaller upload stays under Leonardo's base64 limit
+                    // 200x200, and a smaller image processes faster
                     const outSize = Math.min(size, 800);
                     canvas.width = outSize;
                     canvas.height = outSize;
@@ -630,118 +613,30 @@
             });
         }
 
-        // Convert a Blob to raw base64 (no "data:" prefix, as Leonardo requires)
-        function blobToBase64(blob) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        }
+        // Remove background locally in the browser. No API, no cost.
+        async function removeBackground(imageBlob) {
+            let lib;
+            try {
+                lib = await getBgLib();
+            } catch (err) {
+                console.error(err);
+                throw new Error('Could not load the background removal library. Check your internet connection and reload.');
+            }
 
-        // Convert raw base64 back to a Blob
-        function base64ToBlob(b64, type = 'image/png') {
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return new Blob([bytes], { type });
-        }
-
-        // Leonardo.Ai Sync API (replacement for the remove.bg API)
-        async function removeBackground(imageBlob, apiKey) {
-            const imageB64 = await blobToBase64(imageBlob);
-
-            const body = {
-                model: 'remove-bg',
-                ephemeral: true,   // nothing saved to your Leonardo library
-                public: false,     // required by the API; keeps results off the public feed
-                base64: true,      // return the result inline as dataB64
-                parameters: {
-                    size: 'auto',
-                    format: 'png',
-                    guidances: {
-                        image_reference: [
-                            { image: { type: 'BASE64', data: imageB64 } }
-                        ]
+            const config = {
+                output: { format: 'image/png' },
+                progress: (key, current, total) => {
+                    if (key.startsWith('fetch') && total) {
+                        const pct = Math.round((current / total) * 100);
+                        showStatus(`⏳ Downloading AI model (first time only)... ${pct}%`, 'processing');
+                    } else if (key.startsWith('compute')) {
+                        showStatus('⏳ Removing background...', 'processing');
                     }
                 }
             };
 
-            const response = await fetch('https://cloud.leonardo.ai/api/rest/v2/generationssync', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                    'Content-Type': 'application/json',
-                    'accept': 'application/json'
-                },
-                body: JSON.stringify(body)
-            });
-
-            let data;
-            try {
-                data = await response.json();
-            } catch {
-                throw new Error(`Background removal failed (HTTP ${response.status})`);
-            }
-
-            // Leonardo often returns HTTP 200 with an errors[] array, so check both
-            // Errors may arrive as a bare array or inside an errors[] field
-            const errs = Array.isArray(data) ? data : data.errors;
-            if (Array.isArray(errs) && errs.length && errs[0]?.message) {
-                throw new Error(`Background removal failed: ${errs.map(e => e.message).join('; ')}`);
-            }
-            if (!response.ok || data.errors?.length) {
-                const msg = data.errors?.[0]?.message || data.error || `HTTP ${response.status}`;
-                throw new Error(`Background removal failed: ${msg}`);
-            }
-
-            // Log the response shape (long base64 strings shortened) for troubleshooting
-            console.log('Leonardo response:', JSON.stringify(data, (k, v) =>
-                typeof v === 'string' && v.length > 200 ? v.slice(0, 60) + `...(${v.length} chars)` : v, 2));
-
-            const cost = findKey(data, 'cost');
-            if (cost) console.log(`Leonardo cost: ${cost.amount} ${cost.unit}`);
-
-            // The image may sit at different depths, so search the whole response
-            const b64 = findKey(data, 'dataB64') || findKey(data, 'base64Data') || findKey(data, 'b64');
-            if (typeof b64 === 'string' && b64.length > 100) {
-                return base64ToBlob(b64.replace(/^data:[^,]+,/, ''), 'image/png');
-            }
-
-            const url = findImageUrl(data);
-            if (url) {
-                const imgRes = await fetch(url);
-                if (!imgRes.ok) throw new Error(`Could not download result image (HTTP ${imgRes.status})`);
-                return await imgRes.blob();
-            }
-
-            throw new Error('Background removal returned no image. Response keys: ' +
-                Object.keys(data).join(', ') + ' (see console for full response)');
-        }
-
-        // Depth-first search for the first value stored under a given key
-        function findKey(obj, key) {
-            if (!obj || typeof obj !== 'object') return undefined;
-            if (key in obj && obj[key] != null) return obj[key];
-            for (const v of Object.values(obj)) {
-                const found = findKey(v, key);
-                if (found !== undefined) return found;
-            }
-            return undefined;
-        }
-
-        // Find the first http(s) URL in the response under url/imageUrl style keys
-        function findImageUrl(obj) {
-            if (!obj || typeof obj !== 'object') return null;
-            for (const [k, v] of Object.entries(obj)) {
-                if (typeof v === 'string' && /^https?:\/\//.test(v) && /url/i.test(k)) return v;
-            }
-            for (const v of Object.values(obj)) {
-                const found = findImageUrl(v);
-                if (found) return found;
-            }
-            return null;
+            const fn = lib.removeBackground || lib.default;
+            return await fn(imageBlob, config);
         }
 
         function resizeAndDisplay(imageBlob) {
