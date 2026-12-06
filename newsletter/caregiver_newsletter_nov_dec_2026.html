@@ -135,7 +135,7 @@
       flex-shrink: 0;
     }
     .tts-play:hover { transform: scale(1.06); }
-    .tts-play:focus-visible, .tts-btn:focus-visible, .tts-select:focus-visible, .listen-btn:focus-visible {
+    .tts-play:focus-visible, .tts-btn:focus-visible, .tts-select:focus-visible, .tts-progress:focus-visible {
       outline: 3px solid rgba(29, 78, 216, 0.4);
       outline-offset: 2px;
     }
@@ -202,34 +202,9 @@
       display: none;
     }
 
-    /* Listen button on each section */
-    .listen-btn {
-      margin-left: auto;
-      padding: 6px 12px;
-      border-radius: 18px;
-      border: 1.5px solid #F5C992;
-      background: #FFF3E8;
-      color: #B85300;
-      font-family: 'Poppins', sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-    .listen-btn:hover { background: #F57600; border-color: #F57600; color: #FFFFFF; }
-
-    /* Reading highlight */
-    .nl-section.tts-section-active, .title-section.tts-section-active {
-      background: linear-gradient(90deg, rgba(245, 118, 0, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
-      box-shadow: inset 4px 0 0 #F57600;
-    }
-    .tts-active {
-      background-color: #FFF0C2 !important;
-      box-shadow: 0 0 0 4px #FFF0C2;
-      border-radius: 4px;
-      transition: background-color 0.2s;
-    }
+    .tts-time { font-variant-numeric: tabular-nums; }
+    .tts-progress.seekable { cursor: pointer; height: 8px; }
+    .tts-progress.seekable .tts-progress-bar { transition: none; }
 
     /* Table of contents */
     .toc {
@@ -568,8 +543,7 @@
       body { background: #FFFFFF; }
       .page-wrapper { padding: 0; }
       .app-container { box-shadow: none; border-radius: 0; }
-      .toc, .tts-player, .listen-btn, .tts-unsupported { display: none !important; }
-      .tts-active { background: none !important; box-shadow: none !important; }
+      .toc, .tts-player, .tts-unsupported { display: none !important; }
       .nl-section, .spotlight, .celebrate-card, .panel { break-inside: avoid; page-break-inside: avoid; }
     }
 
@@ -584,7 +558,6 @@
       .tts-info { min-width: 0; flex-basis: calc(100% - 60px); }
       .tts-controls { width: 100%; }
       .tts-select { max-width: none; flex: 1; }
-      .listen-btn .lb-text { display: none; }
       .title-section h1 { font-size: 22px; }
       .spotlight { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .trait-row, .champion-chips { justify-content: center; }
@@ -612,7 +585,7 @@
         </div>
       </div>
 
-      <div class="title-section" id="intro" data-tts-name="Holiday Wishes">
+      <div class="title-section" id="intro">
         <span class="issue-tag">November to December 2026 Edition</span>
         <h1>Caregiver <span>Newsletter</span></h1>
 
@@ -628,19 +601,19 @@
       </div>
 
       <div class="sticky-bar">
-        <div class="tts-unsupported" id="ttsUnsupported">Read aloud does not work in this browser. Try Chrome, Edge, or Safari.</div>
-        <div class="tts-player" id="ttsPlayer" role="region" aria-label="Read the newsletter aloud">
+        <div class="tts-unsupported" id="ttsUnsupported">The audio version is not available yet. Please check back soon, or read the newsletter below.</div>
+        <div class="tts-player" id="ttsPlayer" role="region" aria-label="Listen to the newsletter">
+          <audio id="nlAudio" preload="metadata" src="caregiver_newsletter_nov_dec_2026.mp3"></audio>
           <button class="tts-play" id="ttsPlay" type="button" aria-label="Play newsletter">&#9654;</button>
           <div class="tts-info">
             <div class="tts-title">&#128264; Listen to this newsletter</div>
-            <div class="tts-now" id="ttsNow">Press play to hear the full newsletter, or tap Listen on any section.</div>
-            <div class="tts-progress"><div class="tts-progress-bar" id="ttsBar"></div></div>
+            <div class="tts-now" id="ttsNow">Press play to hear the full newsletter. Audio keeps playing when your phone locks.</div>
+            <div class="tts-progress seekable" id="ttsSeek" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tts-progress-bar" id="ttsBar"></div></div>
           </div>
           <div class="tts-controls">
-            <button class="tts-btn" id="ttsPrev" type="button" aria-label="Previous section" title="Previous section">&#9198;</button>
-            <button class="tts-btn" id="ttsStop" type="button" aria-label="Stop" title="Stop">&#9632;</button>
-            <button class="tts-btn" id="ttsNext" type="button" aria-label="Next section" title="Next section">&#9197;</button>
-            <select class="tts-select" id="ttsRate" aria-label="Reading speed" title="Reading speed">
+            <button class="tts-btn" id="ttsBack" type="button" aria-label="Back 15 seconds" title="Back 15 seconds">&#8634; 15</button>
+            <button class="tts-btn" id="ttsFwd" type="button" aria-label="Forward 15 seconds" title="Forward 15 seconds">15 &#8635;</button>
+            <select class="tts-select" id="ttsRate" aria-label="Playback speed" title="Playback speed">
               <option value="0.8">0.8x slower</option>
               <option value="1" selected>1x normal</option>
               <option value="1.2">1.2x faster</option>
@@ -815,7 +788,7 @@
               <li>Start or discontinue oxygen</li>
               <li>Change the prescribed oxygen flow rate</li>
               <li>Adjust settings on an oxygen concentrator</li>
-              <li>Connect, disconnect, replace, or refill oxygen equipment</li>
+              <li>Connect, disconnect, replace, or refill oxygen equipment unless the office has specifically confirmed that you may perform the task</li>
               <li>Decide when or how much oxygen a client needs</li>
               <li>Monitor or record oxygen saturation</li>
               <li>Interpret an oxygen reading or assess whether it is normal</li>
@@ -1113,272 +1086,103 @@
   </div>
   <script>
   (function () {
-    var synth = window.speechSynthesis;
     var $ = function (id) { return document.getElementById(id); };
-    var playBtn = $('ttsPlay'), stopBtn = $('ttsStop'), prevBtn = $('ttsPrev'), nextBtn = $('ttsNext');
-    var rateSel = $('ttsRate'), nowEl = $('ttsNow'), barEl = $('ttsBar');
+    var audio = $('nlAudio'), playBtn = $('ttsPlay'), nowEl = $('ttsNow'), barEl = $('ttsBar');
+    var seekEl = $('ttsSeek'), rateSel = $('ttsRate'), backBtn = $('ttsBack'), fwdBtn = $('ttsFwd');
+    var TITLE = 'Caregiver Newsletter, November to December 2026';
+    var IDLE_MSG = nowEl.textContent;
 
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-      $('ttsPlayer').style.display = 'none';
-      $('ttsUnsupported').style.display = 'block';
-      return;
+    function fmt(t) {
+      if (!isFinite(t) || t < 0) t = 0;
+      var m = Math.floor(t / 60), sec = Math.floor(t % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
     }
 
-    /* Elements that hold readable text, in page order */
-    var READ_SEL = [
-      '.issue-tag', '.title-section h1', '.holiday-card h3', '.title-section p',
-      '.section-title', '.section-subtitle',
-      '.spotlight h3', '.trait-row', '.nl-section p', '.panel h4', '.list-label',
-      '.celebrate-card h3', '.name-chips',
-      '.callout', '.reply-pill', '.share-banner h3',
-      '.appt-ex', '.appt-title', '.appt-when',
-      '.nl-list li', '.nl-steps li', '.contact-card', '.signoff'
-    ].join(',');
-
-    function cleanText(s) {
-      return s
-        .replace(/[☀-➿⬀-⯿⏩-⏺⌀-⏿]/g, ' ')
-        .replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ' ')
-        .replace(/[️‍]/g, '')
-        .replace(/alice\.care/gi, 'Alice Care')
-        .replace(/\bHCO\b/g, 'H C O')
-        .replace(/\b911\b/g, '9 1 1')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function textFor(el) {
-      if (el.matches('.name-chips, .trait-row')) {
-        return Array.prototype.map.call(el.children, function (c) { return c.textContent.trim(); }).join(', ').replace(/\.$/, '') + '.';
-      }
-      if (el.matches('.contact-card')) {
-        var lbl = el.querySelector('.lbl'), val = el.querySelector('.val');
-        var v = val ? val.textContent.trim() : '';
-        /* Read phone numbers digit by digit, social handles and web addresses the way people say them */
-        if (/^\d{3}-\d{3}-\d{4}$/.test(v)) v = v.split('').map(function (c) { return c === '-' ? ',' : c; }).join(' ');
-        if (el.matches('.social-card')) {
-          v = v.replace(/^@/, '').replace(/alicecareapp/i, 'Alice Care app').replace(/^alice-care$/i, 'Alice Care');
-          return 'Follow us on ' + (lbl ? lbl.textContent : '') + ': ' + v + '.';
-        }
-        v = v.replace(/^www\./i, '').replace(/@/g, ' at ').replace(/\.com$/i, ' dot com');
-        return (lbl ? lbl.textContent : '') + ': ' + v + '.';
-      }
-      if (el.matches('.nl-steps li')) {
-        var n = Array.prototype.indexOf.call(el.parentElement.children, el) + 1;
-        return 'Step ' + n + ': ' + el.textContent.trim();
-      }
-      if (el.matches('.signoff')) return 'Warm regards, the Alice Care Team.';
-      var t = el.textContent.trim();
-      if (!/[.!?:"”]$/.test(t)) t += '.';
-      return t;
-    }
-
-    function splitSentences(t) {
-      /* Split only where punctuation ends a sentence: a space and a capital letter follow it */
-      var parts = t.split(/(?<=[.!?]["”)]?)\s+(?=["“]?[A-Z])/);
-      var out = [], buf = '';
-      parts.forEach(function (p) {
-        p = p.trim();
-        if (!p) return;
-        if ((buf + ' ' + p).length < 180) { buf = buf ? buf + ' ' + p : p; }
-        else { if (buf) out.push(buf); buf = p; }
-      });
-      if (buf) out.push(buf);
-      return out;
-    }
-
-    /* Build the reading queue: one entry per sentence group, grouped by section */
-    var sections = Array.prototype.slice.call(document.querySelectorAll('.title-section, .nl-section'));
-    var queue = [], sectionStart = [];
-    sections.forEach(function (sec, si) {
-      sectionStart[si] = queue.length;
-      var nodes = Array.prototype.filter.call(sec.querySelectorAll(READ_SEL), function (el) {
-        var parent = el.parentElement && el.parentElement.closest(READ_SEL);
-        return !(parent && sec.contains(parent)) && !el.closest('.spotlight-badge');
-      });
-      nodes.forEach(function (el) {
-        var txt = cleanText(textFor(el));
-        if (!txt || txt === '.') return;
-        splitSentences(txt).forEach(function (chunk) {
-          queue.push({ text: chunk, el: el, sec: si });
-        });
-      });
-
-      /* Listen button for each section */
-      var header = sec.querySelector('.section-header');
-      if (header) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'listen-btn';
-        b.setAttribute('aria-label', 'Listen to this section');
-        b.innerHTML = '&#128264; <span class="lb-text">Listen</span>';
-        b.addEventListener('click', function () { startAt(sectionStart[si], true); });
-        header.appendChild(b);
-      }
-    });
-
-    function sectionName(si) {
-      var sec = sections[si];
-      if (sec.dataset.ttsName) return sec.dataset.ttsName;
-      var t = sec.querySelector('.section-title');
-      return t ? t.textContent.trim() : 'Section ' + (si + 1);
-    }
-
-    /* Voices */
-    /* Always use Samantha. Devices without Samantha (Windows, Android) get the
-       closest natural US English female voice so the player never goes silent. */
-    var chosenVoice = null;
-    var FALLBACKS = [
-      /samantha/i,
-      /aria.*(natural|online)/i, /jenny.*(natural|online)/i,
-      /google us english/i,
-      /\b(zira|ava|allison|susan)\b/i
-    ];
-    function loadVoices() {
-      var en = synth.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
-      chosenVoice = null;
-      for (var i = 0; i < FALLBACKS.length && !chosenVoice; i++) {
-        chosenVoice = en.find(function (v) { return FALLBACKS[i].test(v.name); }) || null;
-      }
-      if (!chosenVoice) chosenVoice = en.find(function (v) { return v.localService; }) || en[0] || null;
-    }
-    loadVoices();
-    if (typeof synth.onvoiceschanged !== 'undefined') synth.onvoiceschanged = loadVoices;
-
-    /* Playback state */
-    var idx = 0, state = 'idle', token = 0, activeEl = null, activeSec = null;
-
-    function setState(s) {
-      state = s;
-      var playing = s === 'playing';
-      playBtn.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
-      playBtn.setAttribute('aria-label', playing ? 'Pause' : (s === 'paused' ? 'Resume' : 'Play newsletter'));
-      stopBtn.disabled = s === 'idle';
-    }
-
-    function highlight(item) {
-      if (activeEl && activeEl !== (item && item.el)) activeEl.classList.remove('tts-active');
-      var sec = item ? sections[item.sec] : null;
-      if (activeSec && activeSec !== sec) activeSec.classList.remove('tts-section-active');
-      if (!item) { activeEl = activeSec = null; return; }
-      if (activeEl !== item.el) {
-        item.el.classList.add('tts-active');
-        var r = item.el.getBoundingClientRect();
-        var barH = document.querySelector('.sticky-bar').offsetHeight;
-        if (r.top < barH + 10 || r.bottom > window.innerHeight - 40) {
-          window.scrollBy({ top: r.top - barH - 90, behavior: 'smooth' });
-        }
-      }
-      sec.classList.add('tts-section-active');
-      activeEl = item.el; activeSec = sec;
-    }
-
-    function updateInfo() {
-      var item = queue[Math.min(idx, queue.length - 1)];
-      var pct = queue.length ? Math.round((idx / queue.length) * 100) : 0;
+    function render() {
+      var d = audio.duration, t = audio.currentTime;
+      var pct = isFinite(d) && d > 0 ? (t / d) * 100 : 0;
       barEl.style.width = pct + '%';
-      if (state === 'idle') {
-        nowEl.textContent = idx >= queue.length && queue.length ? 'Finished. Press play to start again.' : 'Press play to hear the full newsletter, or tap Listen on any section.';
-      } else if (item) {
-        nowEl.textContent = (state === 'paused' ? 'Paused: ' : 'Now reading: ') + sectionName(item.sec) + ' (' + (item.sec + 1) + ' of ' + sections.length + ')';
-      }
-      prevBtn.disabled = !item || item.sec === 0;
-      nextBtn.disabled = !item || item.sec >= sections.length - 1;
+      seekEl.setAttribute('aria-valuenow', Math.round(pct));
+      var playing = !audio.paused && !audio.ended;
+      playBtn.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+      playBtn.setAttribute('aria-label', playing ? 'Pause' : (t > 0 && !audio.ended ? 'Resume' : 'Play newsletter'));
+      if (audio.ended) nowEl.textContent = 'Finished. Press play to listen again.';
+      else if (playing || t > 0) {
+        nowEl.innerHTML = (playing ? 'Playing' : 'Paused') + ' &middot; <span class="tts-time">' + fmt(t) + ' / ' + fmt(d) + '</span>';
+      } else nowEl.textContent = IDLE_MSG;
     }
 
-    function speakCurrent() {
-      if (idx >= queue.length) { finish(); return; }
-      var myToken = ++token;
-      var item = queue[idx];
-      highlight(item);
-      updateInfo();
-      var u = new SpeechSynthesisUtterance(item.text);
-      if (!chosenVoice) loadVoices();
-      var v = chosenVoice;
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
-      u.rate = parseFloat(rateSel.value) || 1;
-      u.onend = function () {
-        if (myToken !== token || state !== 'playing') return;
-        idx++;
-        speakCurrent();
-      };
-      u.onerror = function (e) {
-        if (myToken !== token || state !== 'playing') return;
-        if (e.error === 'interrupted' || e.error === 'canceled') return;
-        idx++;
-        speakCurrent();
-      };
-      synth.speak(u);
-    }
-
-    /* Pause uses cancel plus restart of the current sentence, which works the same in every browser */
-    function startAt(i, fromSectionBtn) {
-      token++;
-      synth.cancel();
-      idx = Math.max(0, Math.min(i, queue.length - 1));
-      setState('playing');
-      if (fromSectionBtn) {
-        var sec = sections[queue[idx].sec];
-        var barH = document.querySelector('.sticky-bar').offsetHeight;
-        window.scrollTo({ top: sec.getBoundingClientRect().top + window.pageYOffset - barH, behavior: 'smooth' });
-      }
-      setTimeout(speakCurrent, 60);
-    }
-
-    function pause() {
-      token++;
-      synth.cancel();
-      setState('paused');
-      updateInfo();
-    }
-
-    function stop() {
-      token++;
-      synth.cancel();
-      idx = 0;
-      setState('idle');
-      highlight(null);
-      updateInfo();
-    }
-
-    function finish() {
-      setState('idle');
-      highlight(null);
-      idx = queue.length;
-      updateInfo();
-      idx = 0;
-    }
-
-    function jumpSection(dir) {
-      var cur = queue[Math.min(idx, queue.length - 1)];
-      var target = Math.max(0, Math.min(sections.length - 1, (cur ? cur.sec : 0) + dir));
-      if (state === 'playing') startAt(sectionStart[target], true);
-      else { idx = sectionStart[target]; if (state === 'idle') setState('paused'); highlight(queue[idx]); updateInfo(); }
+    function seekBy(sec) {
+      if (!isFinite(audio.duration)) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + sec));
+      render();
     }
 
     playBtn.addEventListener('click', function () {
-      if (state === 'playing') pause();
-      else startAt(idx, false);
+      if (audio.paused || audio.ended) {
+        if (audio.ended) audio.currentTime = 0;
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } else audio.pause();
     });
-    stopBtn.addEventListener('click', stop);
-    prevBtn.addEventListener('click', function () { jumpSection(-1); });
-    nextBtn.addEventListener('click', function () { jumpSection(1); });
-    function restartIfPlaying() { if (state === 'playing') startAt(idx, false); }
-    rateSel.addEventListener('change', restartIfPlaying);
+    backBtn.addEventListener('click', function () { seekBy(-15); });
+    fwdBtn.addEventListener('click', function () { seekBy(15); });
 
-    /* Remember speed for this reader */
+    /* Tap or drag the progress bar to jump to any point */
+    function seekFromEvent(e) {
+      if (!isFinite(audio.duration)) return;
+      var r = seekEl.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      audio.currentTime = Math.max(0, Math.min(1, x / r.width)) * audio.duration;
+      render();
+    }
+    var dragging = false;
+    seekEl.addEventListener('pointerdown', function (e) { dragging = true; seekFromEvent(e); });
+    window.addEventListener('pointermove', function (e) { if (dragging) seekFromEvent(e); });
+    window.addEventListener('pointerup', function () { dragging = false; });
+    seekEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { seekBy(-5); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { seekBy(5); e.preventDefault(); }
+    });
+
+    /* Playback speed, remembered for this reader */
+    function applyRate() { audio.playbackRate = parseFloat(rateSel.value) || 1; }
     try {
       var saved = JSON.parse(localStorage.getItem('aliceNewsletterTts') || '{}');
       if (saved.rate) rateSel.value = saved.rate;
     } catch (e) {}
-    function savePrefs() {
+    applyRate();
+    rateSel.addEventListener('change', function () {
+      applyRate();
       try { localStorage.setItem('aliceNewsletterTts', JSON.stringify({ rate: rateSel.value })); } catch (e) {}
-    }
-    rateSel.addEventListener('change', savePrefs);
+    });
 
-    window.addEventListener('beforeunload', function () { synth.cancel(); });
-    setState('idle');
-    updateInfo();
+    ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(function (ev) {
+      audio.addEventListener(ev, render);
+    });
+    audio.addEventListener('loadedmetadata', applyRate);
+
+    /* If the MP3 has not been uploaded yet, show a friendly note instead of a broken player */
+    audio.addEventListener('error', function () {
+      $('ttsPlayer').style.display = 'none';
+      $('ttsUnsupported').style.display = 'block';
+    });
+
+    /* Lock screen and headphone controls */
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: TITLE, artist: 'alice.care', album: 'Caregiver Newsletter' });
+        navigator.mediaSession.setActionHandler('play', function () { audio.play(); });
+        navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+        navigator.mediaSession.setActionHandler('seekbackward', function (d) { seekBy(-((d && d.seekOffset) || 15)); });
+        navigator.mediaSession.setActionHandler('seekforward', function (d) { seekBy((d && d.seekOffset) || 15); });
+        navigator.mediaSession.setActionHandler('seekto', function (d) {
+          if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; render(); }
+        });
+      } catch (e) {}
+    }
+
+    render();
   })();
   </script>
 </body>
