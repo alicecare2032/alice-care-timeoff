@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Newsletter | Alice Care</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', Arial, Helvetica, sans-serif;
+      background-color: #F0F7FF;
+      color: #2D4A6F;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrapper { padding: 30px 15px 50px; }
+
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 28px rgba(26, 54, 92, 0.08);
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #F57600 0%, #E06900 100%);
+      padding: 22px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-header::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      top: -90px; right: 6%;
+    }
+    .logo { font-size: 26px; font-weight: 700; position: relative; z-index: 1; }
+    .logo .alice { color: #FFFFFF; }
+    .logo .care { color: #1A365C; font-weight: 400; }
+    .header-label {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+      text-align: right;
+    }
+    .header-label strong { display: block; font-size: 14px; font-weight: 700; color: #FFFFFF; }
+    .header-label small { display: block; font-size: 10.5px; opacity: 0.85; font-weight: 400; margin-top: 3px; }
+
+    /* Title */
+    .title-section { padding: 28px 36px 22px; border-bottom: 1px solid #E2E8F0; }
+    .issue-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #F57600;
+      background: #FFF3E8;
+      border: 1px solid #F5C992;
+      padding: 3px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .title-section h1 { font-size: 26px; font-weight: 700; color: #1A365C; margin-bottom: 8px; }
+    .title-section h1 span { color: #F57600; }
+    .title-section p { font-size: 13.5px; color: #4A5F7F; line-height: 1.65; max-width: 860px; }
+    .title-section p + p { margin-top: 8px; }
+
+    /* Holiday card */
+    .holiday-card {
+      position: relative;
+      margin: 16px 0 14px;
+      background: linear-gradient(135deg, #F0FAF3 0%, #FFF9F0 100%);
+      border: 1px solid #B7DFC6;
+      border-left: 4px solid #1B7A3D;
+      border-radius: 12px;
+      padding: 18px 22px;
+      overflow: hidden;
+    }
+    .holiday-card::after {
+      content: '\2744';
+      position: absolute;
+      right: 18px; top: 8px;
+      font-size: 64px;
+      color: rgba(27, 122, 61, 0.08);
+      line-height: 1;
+    }
+    .holiday-card h3 { font-size: 16px; font-weight: 700; color: #1B7A3D; margin-bottom: 8px; }
+    .holiday-card p { color: #1A365C; position: relative; z-index: 1; }
+
+    /* Sticky bar: read aloud player + table of contents */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #FAFCFF;
+      border-bottom: 1px solid #E2E8F0;
+      box-shadow: 0 4px 14px rgba(26, 54, 92, 0.05);
+    }
+
+    .tts-player {
+      padding: 12px 36px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #E2E8F0;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF9F0 100%);
+    }
+    .tts-play {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #F57600 0%, #E06900 100%);
+      color: #FFFFFF;
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(245, 118, 0, 0.3);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .tts-play:hover { transform: scale(1.06); }
+    .tts-play:focus-visible, .tts-btn:focus-visible, .tts-select:focus-visible, .listen-btn:focus-visible {
+      outline: 3px solid rgba(29, 78, 216, 0.4);
+      outline-offset: 2px;
+    }
+    .tts-info { flex: 1; min-width: 180px; }
+    .tts-title { font-size: 13px; font-weight: 700; color: #1A365C; }
+    .tts-now {
+      font-size: 11.5px;
+      color: #7A8BA3;
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tts-progress {
+      height: 5px;
+      background: #FFE5CC;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .tts-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F57600, #E06900);
+      transition: width 0.3s;
+    }
+    .tts-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tts-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #D0DDF0;
+      color: #1A365C;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .tts-btn:hover:not(:disabled) { border-color: #F57600; color: #F57600; }
+    .tts-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .tts-select {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1.5px solid #D0DDF0;
+      background: #FFFFFF;
+      color: #1A365C;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 170px;
+    }
+    .tts-unsupported {
+      padding: 10px 36px;
+      font-size: 12px;
+      color: #92400E;
+      background: #FEF3C7;
+      border-bottom: 1px solid #FCD34D;
+      display: none;
+    }
+
+    /* Listen button on each section */
+    .listen-btn {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 18px;
+      border: 1.5px solid #F5C992;
+      background: #FFF3E8;
+      color: #B85300;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .listen-btn:hover { background: #F57600; border-color: #F57600; color: #FFFFFF; }
+
+    /* Reading highlight */
+    .nl-section.tts-section-active, .title-section.tts-section-active {
+      background: linear-gradient(90deg, rgba(245, 118, 0, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
+      box-shadow: inset 4px 0 0 #F57600;
+    }
+    .tts-active {
+      background-color: #FFF0C2 !important;
+      box-shadow: 0 0 0 4px #FFF0C2;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+
+    /* Table of contents */
+    .toc {
+      background: #FAFCFF;
+      padding: 12px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toc a {
+      padding: 6px 13px;
+      background: #FFFFFF;
+      border: 1.5px solid #D0DDF0;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4A5F7F;
+      text-decoration: none;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .toc a:hover { border-color: #F57600; color: #F57600; }
+
+    /* Sections */
+    .nl-section { padding: 28px 36px; border-bottom: 1px solid #E2E8F0; scroll-margin-top: 70px; }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .section-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .section-icon.blue { background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%); }
+    .section-icon.orange { background: linear-gradient(135deg, #F57600 0%, #E06900 100%); }
+    .section-icon.green { background: linear-gradient(135deg, #1B7A3D 0%, #166530 100%); }
+    .section-icon.purple { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); }
+    .section-icon.teal { background: linear-gradient(135deg, #0F766E 0%, #115E59 100%); }
+    .section-icon.rose { background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%); }
+    .section-icon.amber { background: linear-gradient(135deg, #D97706 0%, #B45309 100%); }
+    .section-icon.slate { background: linear-gradient(135deg, #475569 0%, #334155 100%); }
+    .section-icon.indigo { background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); }
+    .section-title { font-size: 18px; font-weight: 700; color: #1A365C; }
+    .section-subtitle { font-size: 11.5px; color: #7A8BA3; margin-top: 1px; }
+
+    .nl-section p { font-size: 13.5px; line-height: 1.7; color: #2D4A6F; margin-bottom: 10px; }
+    .nl-section p:last-child { margin-bottom: 0; }
+    .nl-section a { color: #1D4ED8; font-weight: 600; }
+
+    ul.nl-list { list-style: none; margin: 8px 0 14px; display: grid; gap: 7px; }
+    ul.nl-list li {
+      font-size: 13px;
+      line-height: 1.55;
+      padding-left: 24px;
+      position: relative;
+    }
+    ul.nl-list li::before {
+      content: '';
+      position: absolute;
+      left: 6px; top: 8px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #F57600;
+    }
+    ul.nl-list.two-col { grid-template-columns: repeat(2, 1fr); column-gap: 20px; }
+    ul.nl-list.no li::before { background: #DC2626; }
+    ul.nl-list.check li::before { background: #1B7A3D; }
+    .panel ul.nl-list { margin-bottom: 0; }
+
+    .list-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1A365C;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 14px;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 14px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 14px 0;
+      border: 1px solid;
+      border-left-width: 4px;
+    }
+    .callout.info { background: #F0F9FF; border-color: #93C5FD; border-left-color: #1D4ED8; color: #1E3A8A; }
+    .callout.warn { background: #FFFBF0; border-color: #F5DFA0; border-left-color: #F57600; color: #5A4A1E; }
+    .callout.alert { background: #FEF2F2; border-color: #FCA5A5; border-left-color: #DC2626; color: #7F1D1D; }
+    .callout.success { background: #F0FAF3; border-color: #B7DFC6; border-left-color: #1B7A3D; color: #14532D; }
+    .callout strong { font-weight: 700; }
+
+    /* Spotlight */
+    .spotlight {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 24px;
+      background: linear-gradient(135deg, #FFF9F0 0%, #FFF3E8 100%);
+      border: 1px solid #F5C992;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .spotlight-badge {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F57600 0%, #E06900 100%);
+      color: #FFFFFF;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(245, 118, 0, 0.3);
+      padding: 0 14px;
+    }
+    .spotlight-badge .star { font-size: 34px; line-height: 1; }
+    .spotlight-badge .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 6px; }
+    .spotlight-badge .who { font-size: 13px; font-weight: 700; margin-top: 2px; line-height: 1.3; }
+    .spotlight h3 { font-size: 20px; font-weight: 700; color: #1A365C; margin-bottom: 8px; }
+    .trait-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+    .trait {
+      font-size: 11px;
+      font-weight: 600;
+      color: #B85300;
+      background: #FFFFFF;
+      border: 1px solid #F5C992;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+
+    /* Celebrations */
+    .celebrate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .celebrate-card { border-radius: 12px; padding: 18px 20px; border: 1px solid; }
+    .celebrate-card.bday { background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%); border-color: #F9A8D4; }
+    .celebrate-card.anniv { background: linear-gradient(135deg, #F0FAF3 0%, #E6F4EA 100%); border-color: #B7DFC6; }
+    .celebrate-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .celebrate-card.bday h3 { color: #9D174D; }
+    .celebrate-card.anniv h3 { color: #1B7A3D; }
+    .celebrate-card p { font-size: 12.5px; margin-top: 12px; margin-bottom: 0; color: #4A5F7F; }
+    .name-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .name-chip {
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1A365C;
+      padding: 6px 13px;
+      border-radius: 18px;
+      border: 1px solid;
+    }
+    .bday .name-chip { border-color: #F9A8D4; }
+    .anniv .name-chip { border-color: #B7DFC6; }
+
+    /* Panels */
+    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .panel {
+      background: #FAFCFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 16px 18px;
+    }
+    .panel.go { background: #F7FCF9; border-color: #B7DFC6; border-top: 4px solid #1B7A3D; }
+    .panel.stop { background: #FFF8F8; border-color: #FCA5A5; border-top: 4px solid #DC2626; }
+    .panel h4 { font-size: 13px; font-weight: 700; color: #1A365C; margin-bottom: 4px; }
+    .panel.go h4 { color: #1B7A3D; }
+    .panel.stop h4 { color: #991B1B; }
+
+    .reply-pill {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1B7A3D;
+      background: #E6F4EA;
+      border: 1px solid #B7DFC6;
+      padding: 6px 16px;
+      border-radius: 18px;
+      margin: 6px 0 10px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      background: #1D4ED8;
+      color: #FFFFFF !important;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-link.orange { background: #F57600; }
+    .btn-link.demo { cursor: default; }
+
+    /* Example appointment card */
+    .appt-card {
+      background: #FFFFFF;
+      border: 1px solid #D0DDF0;
+      border-left: 4px solid #F57600;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 8px;
+      box-shadow: 0 3px 10px rgba(26, 54, 92, 0.06);
+    }
+    .appt-ex {
+      font-size: 10px;
+      font-weight: 700;
+      color: #7A8BA3;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .appt-title { font-size: 14px; font-weight: 700; color: #1A365C; }
+    .appt-when {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #B85300;
+      background: #FFF3E8;
+      border: 1px solid #F5C992;
+      padding: 2px 10px;
+      border-radius: 10px;
+      margin: 6px 0 8px;
+    }
+    .appt-card p { font-size: 12.5px; line-height: 1.6; margin-bottom: 10px; }
+
+    /* Contact + social */
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .social-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 4px; }
+    .contact-card {
+      background: #F0F7FF;
+      border: 1px solid #D0DDF0;
+      border-radius: 11px;
+      padding: 14px 16px;
+      text-decoration: none;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: all 0.15s;
+      min-width: 0;
+    }
+    .contact-card:hover { border-color: #F57600; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(245, 118, 0, 0.1); }
+    .contact-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid #D0DDF0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .social-card { background: #FFFFFF; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .social-card .contact-icon { border: none; color: #FFFFFF; font-weight: 700; font-size: 14px; }
+    .social-icon-fb { background: #1877F2 !important; }
+    .social-icon-ig { background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%) !important; }
+    .social-icon-li { background: #0A66C2 !important; }
+    .social-icon-tt { background: #111111 !important; }
+    .social-cta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #F57600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .contact-text { min-width: 0; max-width: 100%; }
+    .contact-text .lbl { font-size: 10px; font-weight: 700; color: #7A8BA3; text-transform: uppercase; letter-spacing: 0.5px; }
+    .contact-text .val {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1A365C;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .share-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+    .share-banner .big { font-size: 34px; line-height: 1; flex-shrink: 0; }
+    .share-banner h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: #FFFFFF; }
+    .nl-section .share-banner p { color: rgba(255, 255, 255, 0.9); margin-bottom: 0; }
+
+    .signoff { margin-top: 20px; font-size: 13.5px; color: #1A365C; }
+    .signoff strong { color: #F57600; }
+
+    .app-footer {
+      padding: 18px 36px;
+      background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%);
+      color: rgba(255,255,255,0.85);
+      font-size: 11px;
+      line-height: 1.6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .app-footer a { color: #F57600; text-decoration: none; font-weight: 600; }
+    .app-footer .footer-right { font-size: 10.5px; opacity: 0.75; }
+
+    @media print {
+      body { background: #FFFFFF; }
+      .page-wrapper { padding: 0; }
+      .app-container { box-shadow: none; border-radius: 0; }
+      .toc, .tts-player, .listen-btn, .tts-unsupported { display: none !important; }
+      .tts-active { background: none !important; box-shadow: none !important; }
+      .nl-section, .spotlight, .celebrate-card, .panel { break-inside: avoid; page-break-inside: avoid; }
+    }
+
+    @media (max-width: 900px) {
+      .social-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .page-wrapper { padding: 15px 8px 30px; }
+      .app-header, .title-section, .toc, .tts-player, .tts-unsupported, .nl-section, .app-footer { padding-left: 18px; padding-right: 18px; }
+      .tts-player { gap: 10px; }
+      .tts-info { min-width: 0; flex-basis: calc(100% - 60px); }
+      .tts-controls { width: 100%; }
+      .tts-select { max-width: none; flex: 1; }
+      .listen-btn .lb-text { display: none; }
+      .title-section h1 { font-size: 22px; }
+      .spotlight { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .trait-row { justify-content: center; }
+      .celebrate-grid, .panel-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      ul.nl-list.two-col { grid-template-columns: 1fr; }
+      .toc { flex-wrap: nowrap; overflow-x: auto; }
+    }
+    @media (max-width: 480px) {
+      .social-grid { grid-template-columns: 1fr; }
+      .share-banner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="app-container">
+
+      <div class="app-header">
+        <div class="logo"><span class="alice">alice.</span><span class="care">care</span></div>
+        <div class="header-label">
+          <strong>Caregiver Newsletter</strong>
+          November to December 2026
+          <small>Licensed HCO #344700080</small>
+        </div>
+      </div>
+
+      <div class="title-section" id="intro" data-tts-name="Holiday Wishes">
+        <span class="issue-tag">November to December 2026 Edition</span>
+        <h1>Caregiver <span>Newsletter</span></h1>
+
+        <div class="holiday-card">
+          <h3>&#127876; Holiday Wishes</h3>
+          <p>As we close the year, we want to express our sincere appreciation for everything you do.</p>
+          <p>The holiday season can feel especially meaningful for our clients. For some, your visit brings essential care, companionship, reassurance, and a sense of connection during a busy or emotional time of year.</p>
+          <p>Thank you for showing up with patience, kindness, and professionalism. Your work makes a real difference in the lives of our clients and their families.</p>
+          <p>We wish you and your loved ones a joyful holiday season and a happy, healthy New Year.</p>
+        </div>
+
+        <p>This edition recognizes caregivers who support short services, celebrates team birthdays and work anniversaries, and shares important reminders about service coverage, client property, care instructions, privacy, and professional conduct. It also shows you how to help alice.care grow on social media.</p>
+      </div>
+
+      <div class="sticky-bar">
+        <div class="tts-unsupported" id="ttsUnsupported">Read aloud does not work in this browser. Try Chrome, Edge, or Safari.</div>
+        <div class="tts-player" id="ttsPlayer" role="region" aria-label="Read the newsletter aloud">
+          <button class="tts-play" id="ttsPlay" type="button" aria-label="Play newsletter">&#9654;</button>
+          <div class="tts-info">
+            <div class="tts-title">&#128264; Listen to this newsletter</div>
+            <div class="tts-now" id="ttsNow">Press play to hear the full newsletter, or tap Listen on any section.</div>
+            <div class="tts-progress"><div class="tts-progress-bar" id="ttsBar"></div></div>
+          </div>
+          <div class="tts-controls">
+            <button class="tts-btn" id="ttsPrev" type="button" aria-label="Previous section" title="Previous section">&#9198;</button>
+            <button class="tts-btn" id="ttsStop" type="button" aria-label="Stop" title="Stop">&#9632;</button>
+            <button class="tts-btn" id="ttsNext" type="button" aria-label="Next section" title="Next section">&#9197;</button>
+            <select class="tts-select" id="ttsRate" aria-label="Reading speed" title="Reading speed">
+              <option value="0.8">0.8x slower</option>
+              <option value="1" selected>1x normal</option>
+              <option value="1.2">1.2x faster</option>
+              <option value="1.5">1.5x fastest</option>
+            </select>
+          </div>
+        </div>
+      <nav class="toc">
+        <a href="#spotlight">⭐ Caregivers of the Month</a>
+        <a href="#celebrations">🎉 Celebrations</a>
+        <a href="#short">⏱️ Short Services Matter</a>
+        <a href="#thickener">🥤 Thickened Beverages</a>
+        <a href="#property">🏠 Client Property</a>
+        <a href="#links">🔗 Direct Appointment Links</a>
+        <a href="#coverage">📅 Service Coverage</a>
+        <a href="#proactive">💡 Be Proactive</a>
+        <a href="#tasks">📝 Missing Tasks</a>
+        <a href="#recording">📵 No Recordings</a>
+        <a href="#social">📣 Spread the Word</a>
+        <a href="#contact">☎️ Contacts</a>
+      </nav>
+      </div>
+
+      <!-- Caregivers of the Month -->
+      <section class="nl-section" id="spotlight">
+        <div class="section-header">
+          <div class="section-icon orange">⭐</div>
+          <div>
+            <div class="section-title">Caregivers of the Month</div>
+            <div class="section-subtitle">Our Short-Service Champions</div>
+          </div>
+        </div>
+        <div class="spotlight">
+          <div class="spotlight-badge">
+            <div class="star">★</div>
+            <div class="lbl">Caregivers of<br>the Month</div>
+            <div class="who">Short-Service Champions</div>
+          </div>
+          <div>
+            <h3>Our Short-Service Champions</h3>
+            <div class="trait-row">
+              <span class="trait">Flexible</span>
+              <span class="trait">Proactive</span>
+              <span class="trait">Dependable</span>
+              <span class="trait">Team players</span>
+            </div>
+            <p>This month, we recognize the caregivers who proactively review the job board and accept short services.</p>
+            <p>Short services play an important role in a client's care plan. They allow clients to begin receiving support early, remain safely at home, and receive the amount of care they currently need and can afford.</p>
+            <p>A client may begin with only one or two hours of care per day. As the client's needs change, the care plan may grow into longer or more frequent services. The caregiver who supports the client during those early stages may have the opportunity to continue with the client as the hours increase.</p>
+            <p>Thank you to every caregiver who accepts short services and helps us provide timely, dependable care. Your flexibility creates opportunities for clients, caregivers, and the entire alice.care team.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Celebrations -->
+      <section class="nl-section" id="celebrations">
+        <div class="section-header">
+          <div class="section-icon rose">🎉</div>
+          <div>
+            <div class="section-title">Celebrations</div>
+            <div class="section-subtitle">November and December birthdays and work anniversaries</div>
+          </div>
+        </div>
+        <div class="celebrate-grid">
+          <div class="celebrate-card bday">
+            <h3>🎂 Happy Birthday</h3>
+            <div class="name-chips">
+              <span class="name-chip">Olivia</span>
+              <span class="name-chip">Virginia</span>
+              <span class="name-chip">Martha</span>
+            </div>
+            <p>We hope your special day brings you happiness and time with the people who matter most.</p>
+          </div>
+          <div class="celebrate-card anniv">
+            <h3>🏅 Happy Work Anniversary</h3>
+            <div class="name-chips">
+              <span class="name-chip">Jecinta</span>
+              <span class="name-chip">Olivia</span>
+              <span class="name-chip">Fulani</span>
+            </div>
+            <p>Thank you for your continued dedication to alice.care and the clients we serve. We appreciate having you on our team.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Short services -->
+      <section class="nl-section" id="short">
+        <div class="section-header">
+          <div class="section-icon teal">⏱️</div>
+          <div>
+            <div class="section-title">Short Services Matter</div>
+            <div class="section-subtitle">A short visit today can become a long-term client relationship</div>
+          </div>
+        </div>
+        <p>Please do not overlook a service simply because it runs short. Short services often mark the beginning of a long-term relationship with a client.</p>
+        <div class="panel-grid">
+          <div class="panel go">
+            <h4>Accepting a short service can help you</h4>
+            <ul class="nl-list check">
+              <li>Establish a relationship with a new client</li>
+              <li>Demonstrate your reliability and quality of care</li>
+              <li>Become familiar with the client's needs and preferences</li>
+              <li>Position yourself for recurring or longer services as the care plan grows</li>
+              <li>Add available hours to your schedule</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h4>Look at the full opportunity</h4>
+            <p>If you only consider services lasting four hours or more, you may miss the chance to build a relationship with a client whose care needs could increase over time.</p>
+            <p>Review the job board regularly and consider the complete opportunity, not only the initial service length.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thickener -->
+      <section class="nl-section" id="thickener">
+        <div class="section-header">
+          <div class="section-icon rose">🥤</div>
+          <div>
+            <div class="section-title">Adding Thickener to Beverages</div>
+            <div class="section-subtitle">Updated guidance on the question we flagged in our last edition</div>
+          </div>
+        </div>
+        <p>Our September to October edition listed this question as pending. Here is the guidance you need to follow.</p>
+        <p>Some clients require thickened beverages. A thickening product may serve either a nonmedical preference or a medical swallowing condition, so caregivers must not decide on their own whether they may prepare or serve it.</p>
+        <div class="panel-grid">
+          <div class="panel go">
+            <h4>✓ You may proceed only when</h4>
+            <ul class="nl-list check">
+              <li>The client uses the thickener for a strictly nonmedical purpose.</li>
+              <li>The alice.care office has confirmed that you may assist.</li>
+              <li>The client's care information includes clear instructions.</li>
+              <li>You can follow the established instructions exactly.</li>
+            </ul>
+          </div>
+          <div class="panel stop">
+            <h4>✕ Stop and contact the office when</h4>
+            <ul class="nl-list no">
+              <li>A clinician prescribed the thickener.</li>
+              <li>The client needs it because of a swallowing condition.</li>
+              <li>The client has difficulty swallowing.</li>
+              <li>The care instructions appear missing, unclear, or inconsistent.</li>
+              <li>You feel unsure why the client uses the thickener.</li>
+              <li>The client or family asks you to change the required consistency.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout alert"><strong>Over the counter does not mean nonmedical.</strong> Do not change the required consistency or offer thin liquids when the client's instructions require thickened liquids.</div>
+        <div class="callout warn"><strong>When in doubt, stop.</strong> If you have any uncertainty, contact the alice.care office before you prepare or serve the beverage.</div>
+      </section>
+
+      <!-- Client property -->
+      <section class="nl-section" id="property">
+        <div class="section-header">
+          <div class="section-icon amber">🏠</div>
+          <div>
+            <div class="section-title">Client Property Is for Client Use Only</div>
+            <div class="section-subtitle">Respect every client's home, belongings, and supplies</div>
+          </div>
+        </div>
+        <p>A recent concern reminded us how important it is to respect every client's home and property.</p>
+        <p>Caregivers may not use a client's property, appliances, equipment, food, household products, or supplies for personal purposes. This rule also covers bringing personal belongings into the client's home to wash, dry, clean, store, charge, or otherwise use with the client's resources.</p>
+        <div class="list-label">Examples of prohibited personal use</div>
+        <ul class="nl-list no two-col">
+          <li>Washing or drying personal clothing in the client's machines</li>
+          <li>Using the client's laundry detergent or cleaning products for personal items</li>
+          <li>Taking food, beverages, toiletries, or household supplies</li>
+          <li>Using the client's equipment or appliances for an unrelated personal purpose</li>
+          <li>Bringing another person's belongings into the client's home</li>
+          <li>Removing or borrowing anything without authorization</li>
+        </ul>
+        <div class="callout info">Use client supplies only for authorized tasks related to that client's care and household needs. If you feel unsure whether you may use an item or appliance for a task, contact the office first.</div>
+        <div class="callout alert">Using client property or supplies for personal purposes violates company expectations and the client's trust. Confirmed violations may result in corrective action, up to and including termination.</div>
+      </section>
+
+      <!-- Direct links -->
+      <section class="nl-section" id="links">
+        <div class="section-header">
+          <div class="section-icon indigo">🔗</div>
+          <div>
+            <div class="section-title">New Direct Links to Open Appointments</div>
+            <div class="section-subtitle">Go straight to the visit in Alice Care Bridge</div>
+          </div>
+        </div>
+        <p>Open appointment announcements now include a direct link to the specific visit in Alice Care Bridge. This deep link takes you straight to the appointment, so you can review the details without searching through the schedule.</p>
+        <div class="panel-grid">
+          <div class="panel">
+            <h4>Each announcement still includes</h4>
+            <ul class="nl-list check">
+              <li>Location</li>
+              <li>Date</li>
+              <li>Start time</li>
+              <li>Service summary</li>
+              <li>Relevant care instructions</li>
+              <li>A direct appointment link</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h4>What it looks like</h4>
+            <div class="appt-card">
+              <div class="appt-ex">Example announcement</div>
+              <div class="appt-title">Open Appointment in Sacramento</div>
+              <span class="appt-when">December 6 at 6:30 p.m.</span>
+              <p>Medication reminder visit. The office may adjust some timing. Please review the complete appointment details and care instructions.</p>
+              <span class="btn-link orange demo" aria-hidden="true">📲 View Appointment in Alice Care Bridge</span>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:14px">This update makes it easier to find the correct visit, review its requirements, and respond to coverage requests.</p>
+      </section>
+
+      <!-- Coverage -->
+      <section class="nl-section" id="coverage">
+        <div class="section-header">
+          <div class="section-icon blue">📅</div>
+          <div>
+            <div class="section-title">Service Coverage and Schedule Planning</div>
+            <div class="section-subtitle">Plan ahead, commit fully, and respond promptly</div>
+          </div>
+        </div>
+        <p>We aim to plan caregiver schedules approximately seven to ten days in advance. Planning ahead helps us identify coverage gaps, meet each client's needs, and give caregivers a more predictable opportunity to earn the hours they want.</p>
+        <p>We strongly encourage caregivers to request recurring services and regular client assignments. Consistent assignments help you build familiarity with clients and give clients greater continuity of care.</p>
+        <div class="list-label">Before you accept a service on the job board</div>
+        <ul class="nl-list check two-col">
+          <li>Review the date, time, location, and care instructions.</li>
+          <li>Confirm that you can arrive on time.</li>
+          <li>Make sure you can complete the entire service.</li>
+          <li>Check for conflicts with your existing schedule.</li>
+          <li>Confirm that the service will not place you into unapproved overtime.</li>
+          <li>Accept only services you commit to covering.</li>
+        </ul>
+        <div class="callout warn">We understand that emergencies and unexpected situations happen. However, canceling an accepted service can disrupt the client's care and force the office into an urgent and complex coverage process. A cancellation may also require us to send multiple notifications to the team so we can secure replacement coverage quickly.</div>
+        <div class="panel-grid">
+          <div class="panel">
+            <h4>Why you may receive a request after saying you were unavailable</h4>
+            <p>The office may send coverage messages to the entire team, including caregivers who previously reported that they were unavailable. During an urgent coverage search, the office may not have time to review every prior availability message before sending the notification.</p>
+          </div>
+          <div class="panel go">
+            <h4>Cannot help? Simply reply</h4>
+            <div class="reply-pill">"Not available."</div>
+            <p>A prompt response helps the Care Team focus on caregivers who may be able to cover the service.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Proactive -->
+      <section class="nl-section" id="proactive">
+        <div class="section-header">
+          <div class="section-icon green">💡</div>
+          <div>
+            <div class="section-title">What Clients Value: Be Proactive</div>
+            <div class="section-subtitle">Notice, anticipate, and respectfully offer help</div>
+          </div>
+        </div>
+        <p>Clients often compliment caregivers who act proactively and do not always wait to hear what to do next.</p>
+        <p>Being proactive does not mean taking control of the client's home or completing tasks without permission. It means paying attention, anticipating reasonable needs, and respectfully offering assistance.</p>
+        <div class="list-label">Examples</div>
+        <ul class="nl-list check two-col">
+          <li>Asking whether the client would like water or a snack</li>
+          <li>Noticing that an approved household task still needs attention</li>
+          <li>Offering an activity based on the client's interests</li>
+          <li>Checking that commonly used items sit within the client's reach</li>
+          <li>Preparing for the next approved care task</li>
+          <li>Identifying a potential safety concern and reporting it appropriately</li>
+          <li>Asking, "Is there anything else within today's care plan that I can help you with?"</li>
+        </ul>
+        <div class="callout info">Always respect the client's preferences, personal space, and right to decline. Keep suggestions gentle, appropriate, and consistent with the approved care plan.</div>
+        <p>Thoughtful initiative can transform a satisfactory service into an excellent client experience.</p>
+      </section>
+
+      <!-- Missing tasks -->
+      <section class="nl-section" id="tasks">
+        <div class="section-header">
+          <div class="section-icon purple">📝</div>
+          <div>
+            <div class="section-title">Report Tasks Missing From the Service Description</div>
+            <div class="section-subtitle">Never assume the office approved an extra task</div>
+          </div>
+        </div>
+        <p>The service description should accurately reflect the work we expect a caregiver to perform.</p>
+        <p>If a client or Responsible Party asks you to complete a task that the service description does not include, contact the alice.care office. Do not assume that the office approved the additional task.</p>
+        <div class="list-label">Also contact the office when</div>
+        <ul class="nl-list two-col">
+          <li>A listed task takes significantly more effort or time than the description states.</li>
+          <li>A task requires equipment or assistance that the description did not mention.</li>
+          <li>The client's condition has changed and affects how you must complete the task.</li>
+          <li>The requested work appears to fall outside the approved care plan.</li>
+          <li>You feel unsure whether you may safely or legally complete the task.</li>
+        </ul>
+        <div class="callout success">Prompt communication allows the office to review the request, update the care information, confirm the appropriate service level, and give you accurate instructions.</div>
+      </section>
+
+      <!-- Recording -->
+      <section class="nl-section" id="recording">
+        <div class="section-header">
+          <div class="section-icon slate">📵</div>
+          <div>
+            <div class="section-title">Photos, Videos, and Audio Recordings Are Prohibited</div>
+            <div class="section-subtitle">Protect client privacy inside every home</div>
+          </div>
+        </div>
+        <p>Caregivers may not photograph, record, or film clients, their family members, their conversations, or the inside of their homes.</p>
+        <div class="panel-grid">
+          <div class="panel stop">
+            <h4>This prohibition includes</h4>
+            <ul class="nl-list no">
+              <li>Photos</li>
+              <li>Videos</li>
+              <li>Audio recordings</li>
+              <li>Video calls that show the client or home</li>
+              <li>Screen recordings containing private client information</li>
+              <li>Personal security or monitoring devices brought into the home</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h4>Need to report a concern?</h4>
+            <p>If you need to report an incident, damaged item, unsafe condition, or other concern, call or text the alice.care office and describe what you observed. Follow any instructions from the Care Team.</p>
+          </div>
+        </div>
+        <div class="callout alert"><strong>Do not record a client even if your purpose is to document a concern for the office.</strong></div>
+        <p>Caregivers acknowledge the company's privacy and recording policies during hiring. Violating these policies may result in corrective action or other consequences.</p>
+      </section>
+
+      <!-- Social media -->
+      <section class="nl-section" id="social">
+        <div class="section-header">
+          <div class="section-icon orange">📣</div>
+          <div>
+            <div class="section-title">Help alice.care Grow: Spread the Word</div>
+            <div class="section-subtitle">Follow, like, and share our social media pages</div>
+          </div>
+        </div>
+        <div class="share-banner">
+          <div class="big">🤝</div>
+          <div>
+            <h3>You are our best ambassadors</h3>
+            <p>You see every day how much dependable, compassionate care means to a family. Help more families discover alice.care by following our pages and sharing our posts with your friends, family, and community.</p>
+          </div>
+        </div>
+        <p>A single follow or share can reach a family searching for trusted home care right now. Every share also helps our team grow and creates more opportunities for clients and caregivers alike.</p>
+        <div class="list-label">Ways you can support us</div>
+        <ul class="nl-list check two-col">
+          <li>Follow our pages on every platform you use</li>
+          <li>Like our posts</li>
+          <li>Share appropriate public posts</li>
+          <li>Leave supportive comments</li>
+          <li>Tell friends and community members about alice.care</li>
+          <li>Share our pages with anyone who may need home care</li>
+        </ul>
+
+        <div class="list-label">Connect with us</div>
+        <div class="social-grid">
+          <a class="contact-card social-card" href="https://web.facebook.com/alicecareapp/" target="_blank" rel="noopener">
+            <div class="contact-icon social-icon-fb">f</div>
+            <div class="contact-text"><div class="lbl">Facebook</div><div class="val">@alicecareapp</div></div>
+            <span class="social-cta">Follow &amp; Share &#8250;</span>
+          </a>
+          <a class="contact-card social-card" href="https://www.instagram.com/alicecareapp/" target="_blank" rel="noopener">
+            <div class="contact-icon social-icon-ig">IG</div>
+            <div class="contact-text"><div class="lbl">Instagram</div><div class="val">@alicecareapp</div></div>
+            <span class="social-cta">Follow &amp; Share &#8250;</span>
+          </a>
+          <a class="contact-card social-card" href="https://www.linkedin.com/company/alice-care/" target="_blank" rel="noopener">
+            <div class="contact-icon social-icon-li">in</div>
+            <div class="contact-text"><div class="lbl">LinkedIn</div><div class="val">alice-care</div></div>
+            <span class="social-cta">Follow &amp; Share &#8250;</span>
+          </a>
+          <a class="contact-card social-card" href="https://www.tiktok.com/@tommasoesmanech" target="_blank" rel="noopener">
+            <div class="contact-icon social-icon-tt">♪</div>
+            <div class="contact-text"><div class="lbl">TikTok</div><div class="val">@tommasoesmanech</div></div>
+            <span class="social-cta">Follow &amp; Share &#8250;</span>
+          </a>
+        </div>
+
+        <div class="callout alert"><strong>Always protect client privacy.</strong> Never post or share a client's name, image, personal information, home, schedule, care needs, or details about a service.</div>
+      </section>
+
+      <!-- Contact -->
+      <section class="nl-section" id="contact">
+        <div class="section-header">
+          <div class="section-icon orange">☎️</div>
+          <div>
+            <div class="section-title">Contact Information</div>
+            <div class="section-subtitle">Reach the right team quickly</div>
+          </div>
+        </div>
+        <div class="contact-grid">
+          <a class="contact-card" href="tel:+19162691337">
+            <div class="contact-icon">📞</div>
+            <div class="contact-text"><div class="lbl">Care Coach Line</div><div class="val">916-269-1337</div></div>
+          </a>
+          <a class="contact-card" href="mailto:payroll@alicecare.com">
+            <div class="contact-icon">💵</div>
+            <div class="contact-text"><div class="lbl">Payroll</div><div class="val">payroll@alicecare.com</div></div>
+          </a>
+          <a class="contact-card" href="mailto:hr@alicecare.com">
+            <div class="contact-icon">👥</div>
+            <div class="contact-text"><div class="lbl">Human Resources</div><div class="val">hr@alicecare.com</div></div>
+          </a>
+          <a class="contact-card" href="https://www.alicecare.com" target="_blank" rel="noopener">
+            <div class="contact-icon">🌐</div>
+            <div class="contact-text"><div class="lbl">Company Website</div><div class="val">www.alicecare.com</div></div>
+          </a>
+          <a class="contact-card" href="https://www.paychex.com" target="_blank" rel="noopener">
+            <div class="contact-icon">💼</div>
+            <div class="contact-text"><div class="lbl">Paychex</div><div class="val">www.paychex.com</div></div>
+          </a>
+          <a class="contact-card" href="https://alicecare2032.github.io/alice-care-timeoff/" target="_blank" rel="noopener">
+            <div class="contact-icon">🗓️</div>
+            <div class="contact-text"><div class="lbl">Sick &amp; Vacation Requests</div><div class="val">Time Off Request Form</div></div>
+          </a>
+        </div>
+        <div class="signoff">Warm regards,<br><strong>The alice.care Team</strong></div>
+      </section>
+
+      <div class="app-footer">
+        <div>
+          Caregiver Newsletter &middot; November to December 2026 edition.
+          Visit <a href="https://www.Alicecare.com" target="_blank" rel="noopener">www.Alicecare.com</a> for the operations home page.
+        </div>
+        <div class="footer-right">alice.care &copy; 2026 &middot; TEKKS LLC</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var synth = window.speechSynthesis;
+    var $ = function (id) { return document.getElementById(id); };
+    var playBtn = $('ttsPlay'), stopBtn = $('ttsStop'), prevBtn = $('ttsPrev'), nextBtn = $('ttsNext');
+    var rateSel = $('ttsRate'), nowEl = $('ttsNow'), barEl = $('ttsBar');
+
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      $('ttsPlayer').style.display = 'none';
+      $('ttsUnsupported').style.display = 'block';
+      return;
+    }
+
+    /* Elements that hold readable text, in page order */
+    var READ_SEL = [
+      '.issue-tag', '.title-section h1', '.holiday-card h3', '.title-section p',
+      '.section-title', '.section-subtitle',
+      '.spotlight h3', '.trait-row', '.nl-section p', '.panel h4', '.list-label',
+      '.celebrate-card h3', '.name-chips',
+      '.callout', '.reply-pill', '.share-banner h3',
+      '.appt-ex', '.appt-title', '.appt-when',
+      '.nl-list li', '.contact-card', '.signoff'
+    ].join(',');
+
+    function cleanText(s) {
+      return s
+        .replace(/[☀-➿⬀-⯿⏩-⏺⌀-⏿]/g, ' ')
+        .replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ' ')
+        .replace(/[️‍]/g, '')
+        .replace(/alice\.care/gi, 'Alice Care')
+        .replace(/\bHCO\b/g, 'H C O')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function textFor(el) {
+      if (el.matches('.name-chips, .trait-row')) {
+        return Array.prototype.map.call(el.children, function (c) { return c.textContent.trim(); }).join(', ').replace(/\.$/, '') + '.';
+      }
+      if (el.matches('.contact-card')) {
+        var lbl = el.querySelector('.lbl'), val = el.querySelector('.val');
+        var v = val ? val.textContent.trim() : '';
+        /* Read phone numbers digit by digit, social handles and web addresses the way people say them */
+        if (/^\d{3}-\d{3}-\d{4}$/.test(v)) v = v.split('').map(function (c) { return c === '-' ? ',' : c; }).join(' ');
+        if (el.matches('.social-card')) {
+          v = v.replace(/^@/, '').replace(/alicecareapp/i, 'Alice Care app').replace(/^alice-care$/i, 'Alice Care');
+          return 'Follow us on ' + (lbl ? lbl.textContent : '') + ': ' + v + '.';
+        }
+        v = v.replace(/^www\./i, '').replace(/@/g, ' at ').replace(/\.com$/i, ' dot com');
+        return (lbl ? lbl.textContent : '') + ': ' + v + '.';
+      }
+      if (el.matches('.signoff')) return 'Warm regards, the Alice Care Team.';
+      var t = el.textContent.trim();
+      if (!/[.!?:"”]$/.test(t)) t += '.';
+      return t;
+    }
+
+    function splitSentences(t) {
+      /* Split only where punctuation ends a sentence: a space and a capital letter follow it */
+      var parts = t.split(/(?<=[.!?]["”)]?)\s+(?=["“]?[A-Z])/);
+      var out = [], buf = '';
+      parts.forEach(function (p) {
+        p = p.trim();
+        if (!p) return;
+        if ((buf + ' ' + p).length < 180) { buf = buf ? buf + ' ' + p : p; }
+        else { if (buf) out.push(buf); buf = p; }
+      });
+      if (buf) out.push(buf);
+      return out;
+    }
+
+    /* Build the reading queue: one entry per sentence group, grouped by section */
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.title-section, .nl-section'));
+    var queue = [], sectionStart = [];
+    sections.forEach(function (sec, si) {
+      sectionStart[si] = queue.length;
+      var nodes = Array.prototype.filter.call(sec.querySelectorAll(READ_SEL), function (el) {
+        var parent = el.parentElement && el.parentElement.closest(READ_SEL);
+        return !(parent && sec.contains(parent)) && !el.closest('.spotlight-badge');
+      });
+      nodes.forEach(function (el) {
+        var txt = cleanText(textFor(el));
+        if (!txt || txt === '.') return;
+        splitSentences(txt).forEach(function (chunk) {
+          queue.push({ text: chunk, el: el, sec: si });
+        });
+      });
+
+      /* Listen button for each section */
+      var header = sec.querySelector('.section-header');
+      if (header) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'listen-btn';
+        b.setAttribute('aria-label', 'Listen to this section');
+        b.innerHTML = '&#128264; <span class="lb-text">Listen</span>';
+        b.addEventListener('click', function () { startAt(sectionStart[si], true); });
+        header.appendChild(b);
+      }
+    });
+
+    function sectionName(si) {
+      var sec = sections[si];
+      if (sec.dataset.ttsName) return sec.dataset.ttsName;
+      var t = sec.querySelector('.section-title');
+      return t ? t.textContent.trim() : 'Section ' + (si + 1);
+    }
+
+    /* Voices */
+    /* Always use Samantha. Devices without Samantha (Windows, Android) get the
+       closest natural US English female voice so the player never goes silent. */
+    var chosenVoice = null;
+    var FALLBACKS = [
+      /samantha/i,
+      /aria.*(natural|online)/i, /jenny.*(natural|online)/i,
+      /google us english/i,
+      /\b(zira|ava|allison|susan)\b/i
+    ];
+    function loadVoices() {
+      var en = synth.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
+      chosenVoice = null;
+      for (var i = 0; i < FALLBACKS.length && !chosenVoice; i++) {
+        chosenVoice = en.find(function (v) { return FALLBACKS[i].test(v.name); }) || null;
+      }
+      if (!chosenVoice) chosenVoice = en.find(function (v) { return v.localService; }) || en[0] || null;
+    }
+    loadVoices();
+    if (typeof synth.onvoiceschanged !== 'undefined') synth.onvoiceschanged = loadVoices;
+
+    /* Playback state */
+    var idx = 0, state = 'idle', token = 0, activeEl = null, activeSec = null;
+
+    function setState(s) {
+      state = s;
+      var playing = s === 'playing';
+      playBtn.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+      playBtn.setAttribute('aria-label', playing ? 'Pause' : (s === 'paused' ? 'Resume' : 'Play newsletter'));
+      stopBtn.disabled = s === 'idle';
+    }
+
+    function highlight(item) {
+      if (activeEl && activeEl !== (item && item.el)) activeEl.classList.remove('tts-active');
+      var sec = item ? sections[item.sec] : null;
+      if (activeSec && activeSec !== sec) activeSec.classList.remove('tts-section-active');
+      if (!item) { activeEl = activeSec = null; return; }
+      if (activeEl !== item.el) {
+        item.el.classList.add('tts-active');
+        var r = item.el.getBoundingClientRect();
+        var barH = document.querySelector('.sticky-bar').offsetHeight;
+        if (r.top < barH + 10 || r.bottom > window.innerHeight - 40) {
+          window.scrollBy({ top: r.top - barH - 90, behavior: 'smooth' });
+        }
+      }
+      sec.classList.add('tts-section-active');
+      activeEl = item.el; activeSec = sec;
+    }
+
+    function updateInfo() {
+      var item = queue[Math.min(idx, queue.length - 1)];
+      var pct = queue.length ? Math.round((idx / queue.length) * 100) : 0;
+      barEl.style.width = pct + '%';
+      if (state === 'idle') {
+        nowEl.textContent = idx >= queue.length && queue.length ? 'Finished. Press play to start again.' : 'Press play to hear the full newsletter, or tap Listen on any section.';
+      } else if (item) {
+        nowEl.textContent = (state === 'paused' ? 'Paused: ' : 'Now reading: ') + sectionName(item.sec) + ' (' + (item.sec + 1) + ' of ' + sections.length + ')';
+      }
+      prevBtn.disabled = !item || item.sec === 0;
+      nextBtn.disabled = !item || item.sec >= sections.length - 1;
+    }
+
+    function speakCurrent() {
+      if (idx >= queue.length) { finish(); return; }
+      var myToken = ++token;
+      var item = queue[idx];
+      highlight(item);
+      updateInfo();
+      var u = new SpeechSynthesisUtterance(item.text);
+      if (!chosenVoice) loadVoices();
+      var v = chosenVoice;
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
+      u.rate = parseFloat(rateSel.value) || 1;
+      u.onend = function () {
+        if (myToken !== token || state !== 'playing') return;
+        idx++;
+        speakCurrent();
+      };
+      u.onerror = function (e) {
+        if (myToken !== token || state !== 'playing') return;
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        idx++;
+        speakCurrent();
+      };
+      synth.speak(u);
+    }
+
+    /* Pause uses cancel plus restart of the current sentence, which works the same in every browser */
+    function startAt(i, fromSectionBtn) {
+      token++;
+      synth.cancel();
+      idx = Math.max(0, Math.min(i, queue.length - 1));
+      setState('playing');
+      if (fromSectionBtn) {
+        var sec = sections[queue[idx].sec];
+        var barH = document.querySelector('.sticky-bar').offsetHeight;
+        window.scrollTo({ top: sec.getBoundingClientRect().top + window.pageYOffset - barH, behavior: 'smooth' });
+      }
+      setTimeout(speakCurrent, 60);
+    }
+
+    function pause() {
+      token++;
+      synth.cancel();
+      setState('paused');
+      updateInfo();
+    }
+
+    function stop() {
+      token++;
+      synth.cancel();
+      idx = 0;
+      setState('idle');
+      highlight(null);
+      updateInfo();
+    }
+
+    function finish() {
+      setState('idle');
+      highlight(null);
+      idx = queue.length;
+      updateInfo();
+      idx = 0;
+    }
+
+    function jumpSection(dir) {
+      var cur = queue[Math.min(idx, queue.length - 1)];
+      var target = Math.max(0, Math.min(sections.length - 1, (cur ? cur.sec : 0) + dir));
+      if (state === 'playing') startAt(sectionStart[target], true);
+      else { idx = sectionStart[target]; if (state === 'idle') setState('paused'); highlight(queue[idx]); updateInfo(); }
+    }
+
+    playBtn.addEventListener('click', function () {
+      if (state === 'playing') pause();
+      else startAt(idx, false);
+    });
+    stopBtn.addEventListener('click', stop);
+    prevBtn.addEventListener('click', function () { jumpSection(-1); });
+    nextBtn.addEventListener('click', function () { jumpSection(1); });
+    function restartIfPlaying() { if (state === 'playing') startAt(idx, false); }
+    rateSel.addEventListener('change', restartIfPlaying);
+
+    /* Remember speed for this reader */
+    try {
+      var saved = JSON.parse(localStorage.getItem('aliceNewsletterTts') || '{}');
+      if (saved.rate) rateSel.value = saved.rate;
+    } catch (e) {}
+    function savePrefs() {
+      try { localStorage.setItem('aliceNewsletterTts', JSON.stringify({ rate: rateSel.value })); } catch (e) {}
+    }
+    rateSel.addEventListener('change', savePrefs);
+
+    window.addEventListener('beforeunload', function () { synth.cancel(); });
+    setState('idle');
+    updateInfo();
+  })();
+  </script>
+</body>
+</html>
