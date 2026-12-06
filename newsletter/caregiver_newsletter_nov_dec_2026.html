@@ -300,6 +300,30 @@
     ul.nl-list.check li::before { background: #1B7A3D; }
     .panel ul.nl-list { margin-bottom: 0; }
 
+    /* Numbered steps */
+    ol.nl-steps { list-style: none; counter-reset: step; margin: 8px 0 0; display: grid; gap: 8px; }
+    ol.nl-steps li {
+      counter-increment: step;
+      font-size: 13px;
+      line-height: 1.55;
+      padding-left: 32px;
+      position: relative;
+      min-height: 22px;
+    }
+    ol.nl-steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0; top: 0;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #1B7A3D;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nl-section p.source-note { font-size: 11.5px; color: #7A8BA3; margin-top: 12px; }
+
     .list-label {
       font-size: 11px;
       font-weight: 700;
@@ -600,7 +624,7 @@
           <p>We wish you and your loved ones a joyful holiday season and a happy, healthy New Year.</p>
         </div>
 
-        <p>This edition recognizes caregivers who support short services, celebrates team birthdays and work anniversaries, and shares important reminders about service coverage, client property, care instructions, privacy, and professional conduct. It also shows you how to help alice.care grow on social media.</p>
+        <p>This edition recognizes caregivers who support short services, celebrates team birthdays and work anniversaries, and shares important reminders about service coverage, oxygen equipment, client property, care instructions, privacy, and professional conduct. It also shows you how to help alice.care grow on social media.</p>
       </div>
 
       <div class="sticky-bar">
@@ -629,6 +653,7 @@
         <a href="#celebrations">🎉 Celebrations</a>
         <a href="#short">⏱️ Short Services Matter</a>
         <a href="#thickener">🥤 Thickened Beverages</a>
+        <a href="#oxygen">💨 Oxygen Equipment</a>
         <a href="#property">🏠 Client Property</a>
         <a href="#links">🔗 Direct Appointment Links</a>
         <a href="#coverage">📅 Service Coverage</a>
@@ -771,6 +796,46 @@
         </div>
         <div class="callout alert"><strong>Over the counter does not mean nonmedical.</strong> Do not change the required consistency or offer thin liquids when the client's instructions require thickened liquids.</div>
         <div class="callout warn"><strong>When in doubt, stop.</strong> If you have any uncertainty, contact the alice.care office before you prepare or serve the beverage.</div>
+      </section>
+
+      <!-- Oxygen -->
+      <section class="nl-section" id="oxygen">
+        <div class="section-header">
+          <div class="section-icon blue">💨</div>
+          <div>
+            <div class="section-title">Oxygen Tanks and Oxygen Equipment</div>
+            <div class="section-subtitle">Nonmedical care means hands off the oxygen</div>
+          </div>
+        </div>
+        <p>Home Care Aides provide nonmedical care and may not administer oxygen or independently operate medical oxygen equipment.</p>
+        <div class="panel-grid">
+          <div class="panel stop">
+            <h4>✕ Caregivers must not</h4>
+            <ul class="nl-list no">
+              <li>Start or discontinue oxygen</li>
+              <li>Change the prescribed oxygen flow rate</li>
+              <li>Adjust settings on an oxygen concentrator</li>
+              <li>Connect, disconnect, replace, or refill oxygen equipment unless the office has specifically confirmed that you may perform the task</li>
+              <li>Decide when or how much oxygen a client needs</li>
+              <li>Monitor or record oxygen saturation</li>
+              <li>Interpret an oxygen reading or assess whether it is normal</li>
+              <li>Troubleshoot malfunctioning oxygen equipment</li>
+              <li>Provide ventilator-dependent care</li>
+            </ul>
+          </div>
+          <div class="panel go">
+            <h4>If a client or family member asks you to help with oxygen</h4>
+            <ol class="nl-steps">
+              <li>Do not perform the requested task.</li>
+              <li>Make sure the client is in a safe position.</li>
+              <li>Contact the alice.care office immediately.</li>
+              <li>Follow the office's instructions.</li>
+              <li>Call 911 if the client experiences severe breathing difficulty or another medical emergency.</li>
+              <li>Document the request, your observations, and the notifications you made.</li>
+            </ol>
+          </div>
+        </div>
+        <p class="source-note">This alice.care policy follows the nonmedical services limits for Home Care Organizations and Home Care Aides. Learn more: <a href="https://www.cdss.ca.gov/inforesources/community-care/home-care-services/resources-for-home-care-organizations" target="_blank" rel="noopener">CDSS Home Care Services resources</a> and <a href="https://law.justia.com/codes/california/code-hsc/division-2/chapter-13/article-1/section-1796-12/" target="_blank" rel="noopener">California Health and Safety Code Section 1796.12</a>.</p>
       </section>
 
       <!-- Client property -->
@@ -1067,7 +1132,7 @@
       '.celebrate-card h3', '.name-chips',
       '.callout', '.reply-pill', '.share-banner h3',
       '.appt-ex', '.appt-title', '.appt-when',
-      '.nl-list li', '.contact-card', '.signoff'
+      '.nl-list li', '.nl-steps li', '.contact-card', '.signoff'
     ].join(',');
 
     function cleanText(s) {
@@ -1077,6 +1142,7 @@
         .replace(/[️‍]/g, '')
         .replace(/alice\.care/gi, 'Alice Care')
         .replace(/\bHCO\b/g, 'H C O')
+        .replace(/\b911\b/g, '9 1 1')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -1096,6 +1162,10 @@
         }
         v = v.replace(/^www\./i, '').replace(/@/g, ' at ').replace(/\.com$/i, ' dot com');
         return (lbl ? lbl.textContent : '') + ': ' + v + '.';
+      }
+      if (el.matches('.nl-steps li')) {
+        var n = Array.prototype.indexOf.call(el.parentElement.children, el) + 1;
+        return 'Step ' + n + ': ' + el.textContent.trim();
       }
       if (el.matches('.signoff')) return 'Warm regards, the Alice Care Team.';
       var t = el.textContent.trim();
