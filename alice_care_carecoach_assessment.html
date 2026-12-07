@@ -122,6 +122,20 @@
   .app-footer { padding: 18px 36px; background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%); color: rgba(255,255,255,0.85); font-size: 11px; line-height: 1.6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .app-footer a { color: #F57600; text-decoration: none; font-weight: 600; }
 
+  .refpanel { position: fixed; top: 0; right: 0; width: 430px; max-width: 100%; height: 100%; background: #FFFFFF; z-index: 60; box-shadow: -8px 0 30px rgba(26,54,92,0.22); display: flex; flex-direction: column; }
+  .refhead { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%); color: #FFFFFF; }
+  .refhead b { font-size: 15px; } .refhead button { background: #F57600; color: #FFFFFF; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .refnote { font-size: 11.5px; color: #4A5F7F; padding: 10px 18px 0; line-height: 1.5; }
+  .refsearch { padding: 10px 18px; } .refsearch input { padding: 9px 12px; font-size: 13px; }
+  #refBody { overflow-y: auto; padding: 0 18px 24px; flex: 1; }
+  details.rsec { border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 8px; background: #FAFCFF; }
+  details.rsec summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 13px; color: #1A365C; }
+  details.rsec[open] { background: #FFFFFF; border-color: #F5C992; }
+  details.rsec .rsrc { font-size: 11px; color: #7A8BA3; padding: 0 14px 6px; } details.rsec .rsrc a { color: #1D4ED8; }
+  details.rsec ul { padding: 0 14px 12px 32px; } details.rsec li { font-size: 12.5px; line-height: 1.6; margin-bottom: 6px; }
+  .rsec-src { font-size: 12px; margin-top: 14px; } .rsec-src a { color: #1D4ED8; } .rsec-src ul { margin: 6px 0 0 18px; }
+  .refhint { padding: 7px 14px !important; font-size: 12px !important; margin-bottom: 12px; }
+  @media print { .refpanel { display: none !important; } }
   @media print {
     body { background: #FFFFFF; } .page-wrapper { padding: 0; } .app-container { box-shadow: none; }
     .topbar, .map, .btn-row, .nav, .app-footer { display: none !important; }
@@ -155,12 +169,13 @@
     <div class="info-grid">
       <div class="info-card"><b>40 questions, 8 areas</b><span>Five questions per area. Each question has one best answer, and every question counts the same.</span></div>
       <div class="info-card"><b>One client briefing</b><span>You read a short client briefing once, before question 1. It disappears after you continue, and later questions test what you remember.</span></div>
-      <div class="info-card"><b>Four question styles</b><span>Pick the best answer, rank items in order, type exact details, or recall details from the briefing.</span></div>
+      <div class="info-card"><b>Four question styles</b><span>Pick the best answer, rank items in order, type exact details, or recall details from the briefing. Look up procedures in the Reference library as you go.</span></div>
     </div>
 
     <h2>Before you start</h2>
     <ul class="nl-list">
-      <li>Work alone and without notes, screenshots or outside help. This assessment measures how you work on your own.</li>
+      <li>Work alone and without notes, screenshots or outside help, other than the Reference library built into this page. This assessment measures how you work on your own.</li>
+      <li>You are not expected to know alice.care's processes yet. A <b>Reference</b> button at the top of each question opens the procedures and policies you need. It is not available on questions 36 to 40, which test the briefing. The page records how often you open it. That record does not change your score.</li>
       <li>There is no time limit, but the timer starts when you select Start and keeps running until you finish, including breaks and time in other tabs.</li>
       <li>You can return to earlier questions and change answers before you finish. You cannot view the briefing again.</li>
       <li>You must answer every question before you can finish.</li>
@@ -194,6 +209,7 @@
     <div class="topbar">
       <div><span class="chip" id="secChip"></span></div>
       <div class="prog" id="progTxt"></div>
+      <button type="button" class="btn ghost" id="btnRef" style="padding:7px 14px;font-size:12px">Reference</button>
       <div class="timer" id="timerTxt" aria-label="Elapsed time">0:00:00</div>
     </div>
     <div class="bar"><i id="barFill"></i></div>
@@ -210,6 +226,12 @@
   </div>
 </div></div>
 
+<div id="refPanel" class="refpanel" hidden role="dialog" aria-label="Reference library">
+  <div class="refhead"><b>Reference library</b><button type="button" id="refClose">Close</button></div>
+  <div class="refnote">alice.care procedures and policies. You do not need to memorize them. Open a section, find the facts, and apply them to the question.</div>
+  <div class="refsearch"><input type="text" id="refSearch" placeholder="Search the reference" autocomplete="off"></div>
+  <div id="refBody"></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const COMPETENCIES = [
@@ -291,6 +313,260 @@ const BRIEFING = {
   "Family: Her son, Daniel Ellison, wants a text message after the visit, not a phone call."
  ]
 };
+const REFERENCE = [
+ {
+  "id": "cc",
+  "title": "CareCoach processes (internal)",
+  "source": {
+   "label": "alice.care CareCoach internal process",
+   "url": ""
+  },
+  "items": [
+   "Cancel a recurring request, all services. Work in this order: (1) cancel the services in the next 48 hours; (2) update the internal notes on each of those services; (3) stop the recurrence; (4) update the internal notes on the recurrence.",
+   "Add a service or extend a service with additional tasks. Work in this order: (1) confirm with the caregiver that they can perform the additional service; (2) confirm that the client approves the additional time; (3) check the caregiver's schedule for conflicts, allow for travel time, and decide what later services you can adjust; (4) update the records by adding the additional service and extending the time; (5) update any following services and, where it applies, tell those clients about a later arrival, allowing for travel time; (6) confirm with the client that everything is updated."
+  ]
+ },
+ {
+  "id": "meds",
+  "title": "Medication assistance",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Home Care Aides give nonmedical care and may not administer medication. When you are unsure whether a task is allowed, stop and contact the office.",
+   "Allowed: unlock a locked cabinet, take out a pill organizer that someone else prepared, and open it for the client, as long as the aide does not handle the medication. The client takes it independently.",
+   "Not allowed: remove medication from an organizer, or place it into food or a beverage. This counts as administration.",
+   "Not allowed: feed a client food or a drink that already contains medication, even when someone outside alice.care prepared it. If you find medication mixed into food, stop and contact the office."
+  ]
+ },
+ {
+  "id": "thick",
+  "title": "Thickened beverages",
+  "source": {
+   "label": "Caregiver newsletter, Nov to Dec 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+  },
+  "items": [
+   "Proceed only when the thickener serves a strictly nonmedical purpose, the office confirmed you may help, the care information gives clear instructions, and you can follow them exactly.",
+   "Stop and contact the office when a clinician prescribed it, a swallowing difficulty is involved, instructions are missing, unclear or inconsistent, you do not know why it is used, or the client or family asks you to change the required consistency.",
+   "Over the counter does not mean nonmedical. Never change the required consistency or offer thin liquids when thickened liquids are required."
+  ]
+ },
+ {
+  "id": "oxygen",
+  "title": "Oxygen equipment",
+  "source": {
+   "label": "Caregiver newsletter, Nov to Dec 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+  },
+  "items": [
+   "Aides give nonmedical care and may not administer oxygen or independently operate medical oxygen equipment.",
+   "Caregivers must not: start or stop oxygen; change the prescribed flow rate; adjust a concentrator; connect, disconnect, replace or refill equipment; decide when or how much oxygen a client needs; monitor or record oxygen saturation; interpret a reading; troubleshoot equipment; or provide ventilator-dependent care.",
+   "When a client or family member asks for oxygen help: (1) do not perform the task; (2) make sure the client is in a safe position; (3) contact the office immediately; (4) follow the office's instructions; (5) call 911 for severe breathing difficulty or another medical emergency; (6) document the request, your observations and your notifications."
+  ]
+ },
+ {
+  "id": "nonmed",
+  "title": "Nonmedical limits and services",
+  "source": {
+   "label": "alice.care Help page",
+   "url": "https://alice.care/help/"
+  },
+  "items": [
+   "Caregivers cannot perform medical tasks such as injections, medication administration, wound care or vital-sign checks.",
+   "Companionship books for a set time with a 60-minute minimum. Pricing is task based with no hourly minimums, and holidays cost 1.5 times the normal rate.",
+   "The CDSS Home Care Services Fact Sheet describes the state's nonmedical service rules. The link is in the source list below."
+  ]
+ },
+ {
+  "id": "overtime",
+  "title": "Accepting services, overtime and schedule planning",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Open services appear on the job board and caregivers get an app notification. Caregivers with self-accept access can assign services to themselves.",
+   "Before accepting, review the date, time, location and requirements, confirm you can complete the whole service, and check whether it could cause overtime. Request approval before accepting a service that might cause overtime, and request approval when the Care Team must assign it.",
+   "After you accept, the client and Care Team rely on you. If an emergency stops you, notify the office immediately.",
+   "Repeatedly accepting and then declining services can lead alice.care to remove self-accept access and require Care Team approval for future assignments.",
+   "The office plans schedules about 7 to 10 days ahead. When a coverage message reaches the whole team and you cannot help, reply promptly with 'Not available.'",
+   "Cancelling an accepted service disrupts care and triggers urgent coverage work. The newsletter acknowledges that emergencies happen."
+  ]
+ },
+ {
+  "id": "docs",
+  "title": "Shift documentation",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Finish notes before ending the service when you can, and document only the care you actually provided.",
+   "Write specific, factual, objective notes. Do not guess, diagnose or add opinions. Avoid vague statements such as 'Client is fine.'",
+   "Include when they apply: condition and mood on arrival and during the shift; personal care; transfers, walking and mobility help; meals and approximate intake; household tasks; activities and engagement; medication reminders; changes in condition, behavior or routine; falls, injuries and safety concerns; issues reported to the office or family; and the client's condition and location when you left."
+  ]
+ },
+ {
+  "id": "phone",
+  "title": "Mobile phone use",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Keep your attention on the client. Personal phone use is not allowed during a service.",
+   "Allowed: contacting the office, using the alice.care app, completing required documentation, responding to an emergency, and completing an authorized care task.",
+   "Not allowed: personal calls or texts, social media, entertainment, shopping and other unrelated activity.",
+   "For an urgent personal matter, make sure the client is safe, then contact the office for guidance."
+  ]
+ },
+ {
+  "id": "unusual",
+  "title": "Unusual events",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Call the office immediately about any unexpected or significant event that touches safety or well-being, for example a fall, an injury, a sudden change in condition, a medication concern, a transportation incident, a safety hazard, a conflict or an emergency response.",
+   "Do not wait until the end of the shift and do not rely only on an app note.",
+   "The Responsible Party should never be the first person to tell alice.care about an incident.",
+   "After you call, document the event accurately and follow the Care Team's instructions."
+  ]
+ },
+ {
+  "id": "privacy",
+  "title": "Personal contact information and schedule changes",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Do not give clients or family members your personal phone number or other private contact information.",
+   "Do not make private scheduling arrangements with a client or family member. If a client asks for a schedule change, contact the office before you agree.",
+   "The Care Team manages schedules. A CareCoach must review and confirm any change to a service's date, start time, end time, duration or assignment."
+  ]
+ },
+ {
+  "id": "ai",
+  "title": "AI Summary in the app",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "The app writes an AI Summary from client notes and records. You can read or listen to it before a service. It updates as caregivers finish services and submit notes.",
+   "Before every service, review the full client, provider and service notes, use the summary as an extra resource and not a replacement, and follow the most current care instructions.",
+   "AI-generated information can contain gaps or errors. Contact the office when anything looks incorrect, incomplete, outdated or inconsistent so they can fix it."
+  ]
+ },
+ {
+  "id": "extra",
+  "title": "Tasks missing from the service description",
+  "source": {
+   "label": "Caregiver newsletter, Nov to Dec 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+  },
+  "items": [
+   "Never assume the office approved an extra task. When a client or Responsible Party asks for a task that is not in the service description, contact the office.",
+   "Also contact the office when a task takes much more time or effort than described, needs unlisted equipment or help, the client's condition has changed, the work falls outside the care plan, or you are unsure it is safe or lawful."
+  ]
+ },
+ {
+  "id": "conduct",
+  "title": "Client property, recording and social media",
+  "source": {
+   "label": "Caregiver newsletter, Nov to Dec 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+  },
+  "items": [
+   "Client property, appliances, food, products and supplies are for client use only. Caregivers may not use them for personal purposes or remove items without authorization.",
+   "Caregivers may not photograph, record or film clients, family members, conversations or the home interior, even to document a concern. To report a concern, call or text the office and describe what you saw.",
+   "Never post or share a client's name, image, personal information, home, schedule, care needs or service details on social media."
+  ]
+ },
+ {
+  "id": "parking",
+  "title": "Traffic and parking",
+  "source": {
+   "label": "Caregiver newsletter, Sep to Oct 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+  },
+  "items": [
+   "Follow all traffic and parking laws, in your own vehicle or the client's.",
+   "alice.care does not pay for speeding tickets, moving violations, parking tickets, towing caused by illegal parking or other fines from your actions.",
+   "When an authorized service reasonably requires paid parking, alice.care covers the expense. Keep the receipt and follow the reimbursement process."
+  ]
+ },
+ {
+  "id": "help",
+  "title": "Client app steps",
+  "source": {
+   "label": "alice.care Help page",
+   "url": "https://alice.care/help/"
+  },
+  "items": [
+   "Scheduled request: sign in, choose a service, tap Proceed to Checkout, choose One Time and Choose Time, and pick a time at least 2 hours ahead. Confirm the Service Recipient, Service Address and Payment Method, then tap Submit.",
+   "First Available request: choose One Time and First Available for the timing.",
+   "Recurring request: choose Recurring Visit, set the start and end dates, the visit time and the days of the week, then tap Submit.",
+   "Cancel a recurring request in the client app: menu (three lines, top left), Recurring Cases, tap Next until you find the request, then Delete Request and confirm.",
+   "Add services during a visit: the caregiver enables add services in the caregiver app, then the client taps Add Services. If the caregiver cannot take more, the client creates a new request.",
+   "Change a service: add the new service as an additional service. To change other details, cancel the request and create a new one.",
+   "Contact a supervisor: during a service, tap Call Help in the upper right corner. Outside a service, call the main office.",
+   "Check status: tap View Details under Your Requests and read Service Status. Cancel a request: tap Cancel Request."
+  ]
+ },
+ {
+  "id": "cancel",
+  "title": "Cancellation policy",
+  "source": {
+   "label": "alice.care Cancellation Policy",
+   "url": "https://www.alice.care/cancellation/"
+  },
+  "items": [
+   "A client must cancel the existing request before scheduling a new one. The client can cancel in the app or phone or text the Care Team.",
+   "Cancelling or reducing hours less than 48 hours before the scheduled time means the client pays the full service fee. The page gives no fee rule for 48 or more hours ahead.",
+   "Providers receive pay for the full service when a client cancels within 24 hours of the scheduled time.",
+   "Providers cancel by tapping Cancel on the request and should use discretion. Emergencies and threats to the provider's safety are reasonable reasons. A cancelled request returns to the queue for the next available provider.",
+   "When a customer or third party threatens or physically harms a provider, the provider contacts a supervisor and submits an incident report."
+  ]
+ },
+ {
+  "id": "contacts",
+  "title": "Contacts",
+  "source": {
+   "label": "Caregiver newsletter, Nov to Dec 2026",
+   "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+  },
+  "items": [
+   "CareCoach line: 916-269-1337. Payroll: payroll@alicecare.com. Human Resources: hr@alicecare.com. Company website: www.alicecare.com."
+  ]
+ }
+];
+const SOURCES = [
+ {
+  "label": "Caregiver newsletter, Sep to Oct 2026",
+  "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_sep_oct_2026.html"
+ },
+ {
+  "label": "Caregiver newsletter, Nov to Dec 2026",
+  "url": "https://alicecare2032.github.io/alice-care-timeoff/newsletter/caregiver_newsletter_nov_dec_2026.html"
+ },
+ {
+  "label": "alice.care Help page",
+  "url": "https://alice.care/help/"
+ },
+ {
+  "label": "alice.care Cancellation Policy",
+  "url": "https://www.alice.care/cancellation/"
+ },
+ {
+  "label": "CDSS Home Care Services Fact Sheet (link only)",
+  "url": "https://www.cdss.ca.gov/Portals/9/CCLD/CCCS/HCSB/Fact%20Sheet%20Home%20Care%20Services.pdf"
+ }
+];
 const QUESTIONS = [
  {
   "sec": "instr",
@@ -370,7 +646,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "oxygen"
  },
  {
   "sec": "instr",
@@ -389,7 +666,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "ai"
  },
  {
   "sec": "instr",
@@ -408,7 +686,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "phone"
  },
  {
   "sec": "acc",
@@ -462,7 +741,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "docs"
  },
  {
   "sec": "acc",
@@ -508,7 +788,8 @@ const QUESTIONS = [
    "Say you assumed another CareCoach on shift would write it, and write the note now if your lead still wants it."
   ],
   "why": "Accountability means owning the task, telling the truth, fixing it with an honest timestamp and preventing a repeat. Backdating and blaming others both damage trust.",
-  "assesses": "Ownership, honesty and prevention."
+  "assesses": "Ownership, honesty and prevention.",
+  "ref": "docs"
  },
  {
   "sec": "pri",
@@ -603,7 +884,8 @@ const QUESTIONS = [
    "Dev"
   ],
   "why": "Ben would reach 42 hours, Carla starts at 3:00 p.m., and Dev reaches the visit at about 2:25 p.m. Ana meets every condition.",
-  "assesses": "Applying availability, travel and overtime limits together."
+  "assesses": "Applying availability, travel and overtime limits together.",
+  "ref": "overtime"
  },
  {
   "sec": "sched",
@@ -618,7 +900,8 @@ const QUESTIONS = [
    "Approve the request, thank her for the notice, and skip the log since the notice came early enough."
   ],
   "why": "The client still needs a caregiver, so coverage starts now. The pattern belongs in the record and with the lead so someone addresses it.",
-  "assesses": "Protecting the visit and surfacing a pattern."
+  "assesses": "Protecting the visit and surfacing a pattern.",
+  "ref": "overtime"
  },
  {
   "sec": "sched",
@@ -633,7 +916,8 @@ const QUESTIONS = [
    "Move the Davis visit to another day without asking the client, since the conflict is clear and the day is full."
   ],
   "why": "Shortening Visit 1 shorts that client, accepting a known delay breaks the Visit 2 start time, and moving a visit without the client's agreement skips the confirmation step.",
-  "assesses": "Detecting a travel conflict and fixing it with the right people."
+  "assesses": "Detecting a travel conflict and fixing it with the right people.",
+  "ref": "cc"
  },
  {
   "sec": "sched",
@@ -652,7 +936,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "privacy"
  },
  {
   "sec": "sched",
@@ -671,7 +956,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care Help page",
    "url": "https://www.alice.care/help/"
-  }
+  },
+  "ref": "help"
  },
  {
   "sec": "auth",
@@ -781,7 +1067,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "nonmed"
  },
  {
   "sec": "comm",
@@ -830,45 +1117,48 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "privacy"
  },
  {
   "sec": "proc",
   "type": "rank",
-  "title": "Cancelling a recurring request in the app",
-  "stem": "A signed-in client wants to stop an entire recurring series. Put the app steps from the Help page in order, first step at the top.",
+  "title": "Cancelling a recurring request as a CareCoach",
+  "stem": "A client asks you to end an entire recurring series, and you will cancel all of its services. Put the CareCoach steps in order, first step at the top.",
   "items": [
-   "Open the app and sign in.",
-   "Tap the three horizontal lines in the top-left corner to open the menu.",
-   "Select Recurring Cases.",
-   "Tap Next until you find the request.",
-   "Tap Delete Request and confirm when prompted."
+   "Cancel the services in the next 48 hours.",
+   "Update the internal notes on each of those services.",
+   "Stop the recurrence.",
+   "Update the internal notes on the recurrence."
   ],
-  "why": "The Help page lists these five steps in this order.",
-  "assesses": "Absorbing and ordering a multi-step workflow.",
+  "why": "The CareCoach process cancels the near-term services first, records each one, then stops the recurrence and records that last.",
+  "assesses": "Absorbing and ordering an internal multi-step process.",
   "source": {
-   "label": "alice.care Help page",
-   "url": "https://www.alice.care/help/"
-  }
+   "label": "alice.care CareCoach internal process",
+   "url": ""
+  },
+  "ref": "cc"
  },
  {
   "sec": "proc",
-  "type": "mc",
-  "title": "Adding a service during a visit",
-  "stem": "A client wants one more task during a visit that is already underway, and you guide her through the app.",
-  "ask": "Which sequence matches the Help page, including what happens if the caregiver cannot take on more?",
-  "options": [
-   "Ask the caregiver to enable the add services option in her app, tap Add Services in the client app and pick the tasks, and create a new request if she cannot take more.",
-   "Tap Add Services in the client app and choose the extra tasks, ask the caregiver to enable the option afterward, and ask her to do the task informally if the option fails.",
-   "Ask the caregiver to enable the add services option, tap Add Services in the client app, and cancel and rebook the whole request if the caregiver cannot take more.",
-   "Ask the caregiver to add the task to the shift note, tap Add Services after the visit ends, and create a new request only if the client disputes the fee."
+  "type": "rank",
+  "title": "Extending a service with additional tasks",
+  "stem": "A client asks for additional tasks that will extend a visit already on the schedule. Put the CareCoach steps in order, first step at the top.",
+  "items": [
+   "Confirm with the caregiver that they can perform the additional service.",
+   "Confirm that the client approves the additional time.",
+   "Check the caregiver's schedule for conflicts, allow for travel time, and decide what later services you can adjust.",
+   "Update the records by adding the additional service and extending the time.",
+   "Update any following services and tell those clients about a later arrival where it applies, allowing for travel time.",
+   "Confirm with the client that everything is updated."
   ],
-  "why": "The caregiver enables the option first, then the client adds services. If the caregiver cannot take more, the client creates a new service request.",
-  "assesses": "Sequencing and branching in a published process.",
+  "why": "Confirm feasibility with the caregiver and approval from the client first, check the schedule, then update records, then update and inform the affected later services, and finally close the loop with the client.",
+  "assesses": "Sequencing a complex internal process that touches several people.",
   "source": {
-   "label": "alice.care Help page",
-   "url": "https://www.alice.care/help/"
-  }
+   "label": "alice.care CareCoach internal process",
+   "url": ""
+  },
+  "ref": "cc"
  },
  {
   "sec": "proc",
@@ -887,7 +1177,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care Cancellation Policy",
    "url": "https://www.alice.care/cancellation/"
-  }
+  },
+  "ref": "cancel"
  },
  {
   "sec": "proc",
@@ -907,7 +1198,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
    "url": ""
-  }
+  },
+  "ref": "meds"
  },
  {
   "sec": "proc",
@@ -927,7 +1219,8 @@ const QUESTIONS = [
   "source": {
    "label": "alice.care Cancellation Policy",
    "url": "https://www.alice.care/cancellation/"
-  }
+  },
+  "ref": "cancel"
  },
  {
   "sec": "ret",
@@ -1010,14 +1303,14 @@ const QUESTIONS = [
   "assesses": "Separating what you already know from what you must ask."
  }
 ];
-if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QUESTIONS };
+if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, REFERENCE, SOURCES, QUESTIONS };
 
 </script>
 <script>
 (function () {
   "use strict";
   // ===== Configuration =====
-  var VERSION = "2.0 (December 2026)";
+  var VERSION = "2.1 (December 2026)";
   var RESULT_EMAIL = "tom@alicecare.com";
   var REVEAL_KEY = false;           // true adds the correct answer and explanation to each question in the PDF
   var FLAG_BELOW = 0.6;             // a competency below 60 percent correct triggers a follow-up flag
@@ -1036,11 +1329,12 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
   function compOf(key) { for (var i = 0; i < COMPETENCIES.length; i++) if (COMPETENCIES[i].key === key) return COMPETENCIES[i]; }
 
   // ===== State =====
-  function fresh() { return { stage: "intro", name: "", email: "", startTs: null, endTs: null, briefTs: null, briefMs: 0, idx: 0, orders: {}, ans: {}, changes: 0, ms: {}, leaves: 0 }; }
+  function fresh() { return { stage: "intro", name: "", email: "", startTs: null, endTs: null, briefTs: null, briefMs: 0, idx: 0, orders: {}, ans: {}, changes: 0, ms: {}, leaves: 0, refOpens: 0, refQ: {} }; }
   function load() { try { var r = sessionStorage.getItem(SKEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
   function save() { try { sessionStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   if (/[?&]reset=1/.test(location.search)) { try { sessionStorage.removeItem(SKEY); } catch (e) {} }
   var S = load() || fresh();
+  if (!S.refQ) S.refQ = {}; if (!S.refOpens) S.refOpens = 0;
   var curStart = null;
   var timerHandle = null;
   var pendingFinish = false;
@@ -1146,7 +1440,9 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
     $("barFill").style.width = (answeredCount() / QUESTIONS.length * 100) + "%";
     var h = "";
     h += '<div class="q-title">Question ' + (i + 1) + ": " + esc(q.title) + "</div>";
-    if (q.recall) h += '<div class="recall-note">Recall question. The briefing is no longer available.</div>';
+    $("btnRef").hidden = !!q.recall; if (q.recall) closeRef();
+    if (q.recall) h += '<div class="recall-note">Recall question. The briefing and the Reference library are closed for this question.</div>';
+    else if (q.ref) h += '<button type="button" class="btn ghost refhint" data-ref="' + esc(q.ref) + '">Open the reference for this question</button>';
     h += '<div class="q-stem">' + esc(q.stem) + "</div>";
     if (q.context) q.context.forEach(function (b) { h += '<div class="ctx"><div class="lbl">' + esc(b.label) + '</div><div class="txt">' + esc(b.text) + "</div></div>"; });
     if (q.ask) h += '<div class="q-ask">' + esc(q.ask) + "</div>";
@@ -1218,6 +1514,7 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
     var t = e.target.closest("button"); if (!t) return;
     if (S.stage !== "quiz") return;
     var i = S.idx, q = QUESTIONS[i];
+    if (t.classList.contains("refhint")) { openRef(t.getAttribute("data-ref")); return; }
     if (t.classList.contains("opt")) {
       var k = parseInt(t.getAttribute("data-k"), 10);
       if (S.ans[i] !== undefined && S.ans[i] !== k) S.changes++;
@@ -1383,6 +1680,8 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
     para("Times the page lost focus or the candidate switched tabs: " + S.leaves, { gap: 1 });
     para("Answers changed after selection: " + S.changes, { gap: 1 });
     para("Time spent reading the briefing: " + fmtDur(S.briefMs), { gap: 1 });
+    var rq = Object.keys(S.refQ || {}).length;
+    para("Reference library opened " + (S.refOpens || 0) + " times across " + rq + " questions (expected, since the library supports new hires).", { gap: 1 });
     para("Time actively on question screens: " + fmtDur(totalQ) + ". Questions viewed for under 5 seconds: " + fast + ".", { gap: 4 });
 
     head("Scenarios and responses");
@@ -1408,6 +1707,7 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
       } else {
         q.fields.forEach(function (f, k) { para(f.label + ": " + (S.ans[i][k] || "(blank)"), { indent: 10, gap: 1.5 }); });
       }
+      if (S.refQ && S.refQ[i]) para("Reference library opened " + S.refQ[i] + " time(s) on this question.", { indent: 10, size: 8.5, color: [122, 139, 163], gap: 1.5 });
       para("Result: " + res, { bold: true, color: pts === 1 ? GREEN : RED, gap: 2 });
       if (REVEAL_KEY) {
         if (q.type === "mc") para("Correct answer: " + q.options[0], { indent: 10, gap: 1.5 });
@@ -1433,8 +1733,36 @@ if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QU
     $("pdfMsg").style.color = "#1B7A3D"; $("pdfMsg").textContent = "PDF downloaded. Now select Send result and attach the file.";
   }
 
+  // ===== Reference library =====
+  function buildRef() {
+    var h = "";
+    REFERENCE.forEach(function (sec) {
+      h += '<details class="rsec" data-id="' + esc(sec.id) + '"><summary>' + esc(sec.title) + '</summary><div class="rsrc">Source: ' +
+        (sec.source.url ? '<a href="' + esc(sec.source.url) + '" target="_blank" rel="noopener">' + esc(sec.source.label) + "</a>" : esc(sec.source.label)) +
+        "</div><ul>" + sec.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></details>";
+    });
+    h += '<div class="rsec-src"><b>Full sources</b><ul>' + SOURCES.map(function (x) { return '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a></li>"; }).join("") + "</ul></div>";
+    $("refBody").innerHTML = h;
+  }
+  function openRef(id) {
+    var q = QUESTIONS[S.idx]; if (!q || q.recall) return;
+    $("refPanel").hidden = false; $("refSearch").value = "";
+    document.querySelectorAll("#refBody details").forEach(function (d) { d.hidden = false; d.open = !!id && d.getAttribute("data-id") === id; });
+    S.refQ[S.idx] = (S.refQ[S.idx] || 0) + 1; S.refOpens++; save();
+    var t = id && document.querySelector('#refBody details[data-id="' + id + '"]'); if (t) t.scrollIntoView({ block: "nearest" });
+  }
+  function closeRef() { $("refPanel").hidden = true; }
+  $("btnRef").addEventListener("click", function () { openRef(null); });
+  $("refClose").addEventListener("click", closeRef);
+  $("refSearch").addEventListener("input", function () {
+    var v = this.value.trim().toLowerCase();
+    document.querySelectorAll("#refBody details").forEach(function (d) { var hit = !v || d.textContent.toLowerCase().indexOf(v) !== -1; d.hidden = !hit; d.open = !!v && hit; });
+  });
+  buildRef();
+
   // ===== Stage router =====
   function enterStage() {
+    if (S.stage !== "quiz") closeRef();
     if (S.stage === "intro") { show("intro"); return; }
     if (S.stage === "brief") { renderBrief(); show("brief"); return; }
     if (S.stage === "quiz") { show("quiz"); startTimer(); renderQuiz(); return; }
