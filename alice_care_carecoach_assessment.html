@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareCoach Assessment | alice.care</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Poppins', Arial, Helvetica, sans-serif; background: #F0F7FF; color: #2D4A6F; -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  .page-wrapper { padding: 30px 15px 50px; }
+  .app-container { max-width: 980px; margin: 0 auto; background: #FFFFFF; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 28px rgba(26,54,92,0.08); }
+
+  .app-header { background: linear-gradient(135deg, #F57600 0%, #E06900 100%); padding: 22px 36px; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .app-header::before { content: ''; position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.06); border-radius: 50%; top: -90px; right: 6%; }
+  .logo { font-size: 26px; font-weight: 700; position: relative; z-index: 1; }
+  .logo .alice { color: #FFFFFF; } .logo .care { color: #1A365C; font-weight: 400; }
+  .header-label { color: rgba(255,255,255,0.92); font-size: 12px; font-weight: 500; position: relative; z-index: 1; text-align: right; }
+  .header-label strong { display: block; font-size: 14px; font-weight: 700; color: #FFFFFF; }
+  .header-label small { display: block; font-size: 10.5px; opacity: 0.85; margin-top: 3px; }
+
+  .pad { padding: 28px 36px; }
+  .issue-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #F57600; background: #FFF3E8; border: 1px solid #F5C992; padding: 3px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+  h1 { font-size: 26px; font-weight: 700; color: #1A365C; margin-bottom: 8px; } h1 span { color: #F57600; }
+  h2 { font-size: 18px; font-weight: 700; color: #1A365C; margin: 22px 0 10px; }
+  p { font-size: 13.5px; line-height: 1.7; margin-bottom: 10px; }
+  .lead { color: #4A5F7F; max-width: 760px; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 6px; }
+  .info-card { background: #FAFCFF; border: 1px solid #E2E8F0; border-radius: 11px; padding: 14px 16px; }
+  .info-card b { display: block; font-size: 12px; color: #1A365C; margin-bottom: 4px; }
+  .info-card span { font-size: 12px; line-height: 1.55; color: #4A5F7F; }
+  ul.nl-list { list-style: none; margin: 8px 0 14px; display: grid; gap: 7px; }
+  ul.nl-list li { font-size: 13px; line-height: 1.55; padding-left: 24px; position: relative; }
+  ul.nl-list li::before { content: ''; position: absolute; left: 6px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #F57600; }
+  .callout { padding: 14px 18px; border-radius: 9px; font-size: 13px; line-height: 1.6; margin: 14px 0; border: 1px solid; border-left-width: 4px; }
+  .callout.warn { background: #FFFBF0; border-color: #F5DFA0; border-left-color: #F57600; color: #5A4A1E; }
+  .callout.info { background: #F0F9FF; border-color: #93C5FD; border-left-color: #1D4ED8; color: #1E3A8A; }
+  .callout.alert { background: #FEF2F2; border-color: #FCA5A5; border-left-color: #DC2626; color: #7F1D1D; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .fg label { display: block; font-size: 11.5px; font-weight: 700; color: #1A365C; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+  input[type=text], input[type=email] { width: 100%; padding: 11px 13px; border: 1.5px solid #D0DDF0; border-radius: 9px; font: inherit; font-size: 14px; color: #1A365C; background: #FFFFFF; }
+  input:focus { outline: none; border-color: #F57600; box-shadow: 0 0 0 3px rgba(245,118,0,0.15); }
+  .err { color: #B91C1C; font-size: 12px; margin-top: 6px; min-height: 16px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 22px; border-radius: 9px; border: 0; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.15s; text-decoration: none; }
+  .btn.primary { background: #F57600; color: #FFFFFF; } .btn.primary:hover { background: #E06900; transform: translateY(-1px); }
+  .btn.navy { background: #1A365C; color: #FFFFFF; } .btn.navy:hover { background: #2D4A6F; }
+  .btn.ghost { background: #FFFFFF; color: #1A365C; border: 1.5px solid #D0DDF0; } .btn.ghost:hover { border-color: #F57600; color: #F57600; }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .brief-card { background: linear-gradient(135deg, #FFF9F0 0%, #FFF3E8 100%); border: 1px solid #F5C992; border-radius: 14px; padding: 22px 26px; margin: 16px 0; }
+  .brief-card h2 { margin-top: 0; }
+  .brief-card li { font-size: 14.5px; line-height: 1.7; margin-bottom: 6px; list-style: none; padding-left: 0; }
+
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; padding: 12px 36px; background: #FAFCFF; border-bottom: 1px solid #E2E8F0; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 14px; border: 1px solid #F5C992; background: #FFF3E8; color: #B85300; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 700; color: #1A365C; font-size: 15px; }
+  .prog { font-size: 12px; color: #4A5F7F; }
+  .bar { height: 5px; background: #E2E8F0; } .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #F57600, #E06900); width: 0; transition: width 0.25s; }
+
+  .q-title { font-size: 19px; font-weight: 700; color: #1A365C; margin-bottom: 12px; }
+  .q-stem { font-size: 14px; line-height: 1.7; margin-bottom: 12px; }
+  .q-ask { font-size: 14px; font-weight: 700; color: #1A365C; margin: 14px 0 12px; }
+  .ctx { background: #FAFCFF; border: 1px dashed #D0DDF0; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; }
+  .ctx .lbl { font-size: 10.5px; font-weight: 700; color: #7A8BA3; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ctx .txt { font-size: 13.5px; line-height: 1.7; color: #1A365C; white-space: pre-line; }
+  .recall-note { font-size: 12px; background: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+
+  .opts { display: grid; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; padding: 13px 15px; border: 1.5px solid #D0DDF0; border-radius: 11px; background: #FFFFFF; font: inherit; font-size: 13.5px; line-height: 1.55; color: #2D4A6F; cursor: pointer; transition: all 0.12s; }
+  .opt:hover { border-color: #F57600; background: #FFFAF5; }
+  .opt .ltr { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #EEF3FA; color: #1A365C; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.sel { border-color: #F57600; background: #FFF3E8; }
+  .opt.sel .ltr { background: #F57600; color: #FFFFFF; }
+
+  .rank { list-style: none; display: grid; gap: 9px; }
+  .rank li { display: flex; align-items: center; gap: 12px; border: 1.5px solid #D0DDF0; border-radius: 11px; padding: 11px 14px; background: #FFFFFF; font-size: 13.5px; line-height: 1.5; }
+  .rank .rk-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #1A365C; color: #FFFFFF; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
+  .rank .rk-t { flex: 1; }
+  .rank .rk-b { display: flex; gap: 6px; }
+  .rank button { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #D0DDF0; background: #FFFFFF; cursor: pointer; font-size: 13px; color: #1A365C; }
+  .rank button:hover:not([disabled]) { border-color: #F57600; color: #F57600; }
+  .rank button[disabled] { opacity: 0.3; cursor: default; }
+  .rank-status { font-size: 12px; margin-left: 12px; color: #1B7A3D; font-weight: 600; }
+  .rank-status.no { color: #B45309; }
+
+  .entry { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .map { border-top: 1px solid #E2E8F0; padding: 18px 36px 26px; background: #FAFCFF; }
+  .map-sec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .map-sec .nm { flex: 0 0 210px; font-size: 11px; font-weight: 700; color: #7A8BA3; text-transform: uppercase; letter-spacing: 0.4px; }
+  .dot { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid #D0DDF0; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: #4A5F7F; cursor: pointer; }
+  .dot.done { background: #1A365C; border-color: #1A365C; color: #FFFFFF; }
+  .dot.cur { outline: 3px solid rgba(245,118,0,0.5); border-color: #F57600; }
+  .dot.miss { border-color: #DC2626; color: #DC2626; background: #FEF2F2; }
+  .finish-box { margin-top: 14px; }
+
+  .score-hero { display: grid; grid-template-columns: 190px 1fr; gap: 26px; align-items: center; background: linear-gradient(135deg, #F0F7FF 0%, #FAFCFF 100%); border: 1px solid #D0DDF0; border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; }
+  .ring { width: 170px; height: 170px; border-radius: 50%; background: linear-gradient(135deg, #F57600 0%, #E06900 100%); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(245,118,0,0.3); }
+  .ring b { font-size: 44px; line-height: 1; } .ring span { font-size: 11px; font-weight: 600; opacity: 0.9; margin-top: 4px; }
+  .band { font-size: 17px; font-weight: 700; color: #1A365C; margin-bottom: 4px; }
+  .comp-row { display: grid; grid-template-columns: 230px 1fr 90px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .comp-row .meter { height: 10px; background: #E2E8F0; border-radius: 6px; overflow: hidden; } .comp-row .meter i { display: block; height: 100%; background: #1A365C; }
+  .comp-row.flag .meter i { background: #DC2626; } .comp-row.flag .nm { color: #991B1B; font-weight: 700; }
+  .comp-row .pts { text-align: right; font-weight: 600; color: #1A365C; }
+  .flagcard { border: 1px solid #FCA5A5; background: #FEF2F2; border-left: 4px solid #DC2626; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-size: 13px; line-height: 1.6; color: #7F1D1D; }
+  .okcard { border: 1px solid #B7DFC6; background: #F0FAF3; border-left: 4px solid #1B7A3D; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #1B5E36; }
+  .step-list { counter-reset: s; list-style: none; display: grid; gap: 10px; margin: 10px 0; }
+  .step-list li { counter-increment: s; position: relative; padding-left: 38px; font-size: 13.5px; line-height: 1.6; }
+  .step-list li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: #1A365C; color: #FFFFFF; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  details.resp { border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+  details.resp summary { cursor: pointer; font-weight: 700; color: #1A365C; font-size: 13.5px; }
+  .resp-item { border-top: 1px solid #EEF3FA; padding: 10px 0; font-size: 12.5px; line-height: 1.55; }
+  .resp-item b { color: #1A365C; }
+
+  .app-footer { padding: 18px 36px; background: linear-gradient(135deg, #1A365C 0%, #2D4A6F 100%); color: rgba(255,255,255,0.85); font-size: 11px; line-height: 1.6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .app-footer a { color: #F57600; text-decoration: none; font-weight: 600; }
+
+  @media print {
+    body { background: #FFFFFF; } .page-wrapper { padding: 0; } .app-container { box-shadow: none; }
+    .topbar, .map, .btn-row, .nav, .app-footer { display: none !important; }
+    details.resp { display: block; } details.resp > * { display: block; }
+  }
+  @media (max-width: 760px) {
+    .page-wrapper { padding: 12px 6px 30px; }
+    .app-header, .pad, .topbar, .map, .app-footer { padding-left: 16px; padding-right: 16px; }
+    .info-grid, .form-grid, .entry { grid-template-columns: 1fr; }
+    .score-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .comp-row { grid-template-columns: 1fr 70px; } .comp-row .meter { grid-column: 1 / -1; order: 3; }
+    .map-sec .nm { flex-basis: 100%; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper"><div class="app-container">
+
+  <div class="app-header">
+    <div class="logo"><span class="alice">alice.</span><span class="care">care</span></div>
+    <div class="header-label"><strong>CareCoach Assessment</strong><span id="verLbl"></span><small>Licensed HCO #344700080</small></div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="pad">
+    <span class="issue-tag">Hiring and training assessment</span>
+    <h1>CareCoach <span>Assessment</span></h1>
+    <p class="lead">This assessment shows how you handle the situations a CareCoach faces every day: following instructions, keeping records accurate, setting priorities, scheduling, taking direction, speaking with clients, applying procedures, and remembering what people tell you.</p>
+
+    <div class="info-grid">
+      <div class="info-card"><b>40 questions, 8 areas</b><span>Five questions per area. Each question has one best answer, and every question counts the same.</span></div>
+      <div class="info-card"><b>One client briefing</b><span>You read a short client briefing once, before question 1. It disappears after you continue, and later questions test what you remember.</span></div>
+      <div class="info-card"><b>Four question styles</b><span>Pick the best answer, rank items in order, type exact details, or recall details from the briefing.</span></div>
+    </div>
+
+    <h2>Before you start</h2>
+    <ul class="nl-list">
+      <li>Work alone and without notes, screenshots or outside help. This assessment measures how you work on your own.</li>
+      <li>There is no time limit, but the timer starts when you select Start and keeps running until you finish, including breaks and time in other tabs.</li>
+      <li>You can return to earlier questions and change answers before you finish. You cannot view the briefing again.</li>
+      <li>You must answer every question before you can finish.</li>
+      <li>Refreshing this browser tab keeps your progress and your original start time.</li>
+    </ul>
+    <div class="callout warn"><strong>When you finish:</strong> you see your score, download a PDF of your results, then select Send result. Your email app opens a prepared message to tom@alicecare.com. Attach the PDF and send it from your own account.</div>
+
+    <h2>Your details</h2>
+    <div class="form-grid">
+      <div class="fg"><label for="inName">Full name</label><input type="text" id="inName" autocomplete="name"></div>
+      <div class="fg"><label for="inEmail">Email address</label><input type="email" id="inEmail" autocomplete="email"></div>
+    </div>
+    <div class="err" id="introErr"></div>
+    <button class="btn primary" id="btnStart" type="button">Start assessment</button>
+  </div>
+
+  <!-- BRIEFING -->
+  <div id="screen-brief" class="pad" hidden>
+    <span class="issue-tag">Read once</span>
+    <h1>Client <span>briefing</span></h1>
+    <p class="lead">Read the briefing carefully. When you continue, it disappears and you cannot see it again. Questions 36 to 40 ask what you remember. Do not take notes or screenshots.</p>
+    <div class="brief-card">
+      <h2 id="briefTitle"></h2>
+      <ul id="briefList"></ul>
+    </div>
+    <button class="btn primary" id="btnBriefDone" type="button">I have read it. Hide it and begin question 1.</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" hidden>
+    <div class="topbar">
+      <div><span class="chip" id="secChip"></span></div>
+      <div class="prog" id="progTxt"></div>
+      <div class="timer" id="timerTxt" aria-label="Elapsed time">0:00:00</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="pad" id="qBody"></div>
+    <div class="map" id="qMap"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="pad" hidden></div>
+
+  <div class="app-footer">
+    <div>CareCoach Assessment. Visit <a href="https://www.Alicecare.com" target="_blank" rel="noopener">www.Alicecare.com</a> for the operations home page.</div>
+    <div>alice.care &copy; 2026 &middot; TEKKS LLC</div>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const COMPETENCIES = [
+ {
+  "key": "instr",
+  "name": "Following instructions",
+  "fixes": "Cannot follow instructions",
+  "weight": 12.5,
+  "measures": "Carries out multi-part, ordered and written instructions exactly, and follows policy when someone applies pressure.",
+  "interview": "Tell me about a time you received multi-step instructions. How did you make sure you finished every step in the right order?"
+ },
+ {
+  "key": "acc",
+  "name": "Accuracy and accountability",
+  "fixes": "Lack of accuracy and accountability",
+  "weight": 12.5,
+  "measures": "Checks details against the record, documents only facts, and owns and corrects mistakes without excuses.",
+  "interview": "Describe a mistake you made at work. Who did you tell, and how soon?"
+ },
+ {
+  "key": "pri",
+  "name": "Setting priorities",
+  "fixes": "Cannot determine priorities",
+  "weight": 12.5,
+  "measures": "Ranks competing work by impact and deadline, and handles interruptions without losing track of open work.",
+  "interview": "Walk me through how you decide what to do first when three urgent items arrive together."
+ },
+ {
+  "key": "sched",
+  "name": "Scheduling decisions",
+  "fixes": "Cannot make proper scheduling decisions",
+  "weight": 12.5,
+  "measures": "Matches caregivers to visits using availability, travel time, overtime and notice rules, and routes changes through the Care Team.",
+  "interview": "Describe a scheduling conflict you solved. Which facts did you check first?"
+ },
+ {
+  "key": "auth",
+  "name": "Receptiveness to direction",
+  "fixes": "Defensive with managers, does not follow through",
+  "weight": 12.5,
+  "measures": "Accepts correction and direction, raises disagreement respectfully, and follows through without defensiveness.",
+  "interview": "Tell me about feedback from a manager that you disagreed with. What did you do next?"
+ },
+ {
+  "key": "comm",
+  "name": "Client communication",
+  "fixes": "Does not speak properly with clients or represent the company",
+  "weight": 12.5,
+  "measures": "Speaks calmly and clearly, avoids unsupported promises, stays within nonmedical limits, and represents alice.care well.",
+  "interview": "Describe an upset customer you helped. What did you say, and what happened?"
+ },
+ {
+  "key": "proc",
+  "name": "Processes and procedures",
+  "fixes": "Cannot absorb complex, step-by-step information",
+  "weight": 12.5,
+  "measures": "Applies published alice.care procedures, orders multi-step workflows correctly, and recognizes policy limits.",
+  "interview": "Teach me a process you know well, step by step, as if I had never done it."
+ },
+ {
+  "key": "ret",
+  "name": "Information retention",
+  "fixes": "Forgets information and asks again",
+  "weight": 12.5,
+  "measures": "Recalls details from a briefing seen once, and recognizes which details nobody has provided yet.",
+  "interview": "How do you keep track of details people tell you so you never ask twice?"
+ }
+];
+const BRIEFING = {
+ "title": "Client briefing: read this once",
+ "lines": [
+  "Client: Margaret Ellison, ID C-2287",
+  "Visit: Thursday 01/14, 1:30 p.m. to 5:30 p.m.",
+  "Address: 412 Alder Court, Citrus Heights. Park on the street, not in the driveway.",
+  "Gate code: 4471",
+  "Mobility: She uses a walker, not a wheelchair. Someone stands by during every shower.",
+  "Food: Snack at 3:00 p.m. She does not eat pork.",
+  "Pets: Her dog, Biscuit, stays in the backyard during visits.",
+  "Family: Her son, Daniel Ellison, wants a text message after the visit, not a phone call."
+ ]
+};
+const QUESTIONS = [
+ {
+  "sec": "instr",
+  "type": "entry",
+  "title": "Updating a booking from a message",
+  "stem": "The office sends you the message below. Enter the new details exactly as the message states them, in the format shown under each box.",
+  "context": [
+   {
+    "label": "Message from the office",
+    "text": "Booking update for Rosa Delgado-Pena, client ID C-3190. We moved her visit from Tuesday 03/03 at 10:00 a.m. to Wednesday 03/04 at 11:15 a.m. Imani Okafor will arrive for the visit. The address stays the same."
+   }
+  ],
+  "fields": [
+   {
+    "label": "Client ID",
+    "hint": "Format: C-1234",
+    "accept": [
+     "c3190"
+    ]
+   },
+   {
+    "label": "New visit date",
+    "hint": "Format: MM/DD",
+    "accept": [
+     "03/04",
+     "3/4"
+    ]
+   },
+   {
+    "label": "New start time",
+    "hint": "Format: h:mm am or h:mm pm",
+    "accept": [
+     "11:15am"
+    ]
+   },
+   {
+    "label": "Caregiver last name",
+    "hint": "Last name only",
+    "accept": [
+     "okafor"
+    ]
+   }
+  ],
+  "why": "The message contains both the old and the new visit details. A reliable CareCoach enters the new details, in the requested format, without mixing in the old ones.",
+  "assesses": "Exact transcription and format compliance."
+ },
+ {
+  "sec": "instr",
+  "type": "mc",
+  "title": "Carrying out ordered steps",
+  "stem": "Your lead gives you this instruction: 'Text the client to confirm tomorrow's 8:00 a.m. visit. After the client replies, record the reply in the app. Then call the caregiver to confirm the start time.' At 9:00 a.m., the client texts back: 'Yes, see you then.'",
+  "ask": "What do you do next?",
+  "options": [
+   "Record the client's reply in the app, then call the caregiver to confirm the start time.",
+   "Call the caregiver to confirm the start time, then record the client's reply in the app afterward.",
+   "Record the client's reply in the app, then text the caregiver to confirm the start time.",
+   "Record the client's reply in the app and close the task, since the client already confirmed."
+  ],
+  "why": "The lead gave an order (record, then call) and a channel (call, not text). Each wrong answer changes the order, the channel, or drops a step.",
+  "assesses": "Following sequence, channel and completeness of a spoken instruction."
+ },
+ {
+  "sec": "instr",
+  "type": "mc",
+  "critical": true,
+  "title": "Family pressure on an oxygen request",
+  "stem": "You are the CareCoach on the office line. A caregiver on site tells you the client's daughter wants the dial on the oxygen concentrator turned up 'just a little' because her mother seems tired. The daughter says a nurse already showed her how and that she accepts responsibility.",
+  "ask": "What do you tell the caregiver?",
+  "options": [
+   "Do not adjust the dial. Keep the client safe and comfortable, call 911 if breathing becomes severely difficult, and escalate to your lead.",
+   "Adjust the dial one notch, since the daughter accepts responsibility and a nurse already trained her, then record the change in the shift note.",
+   "Do not touch the dial, tell the daughter to handle it herself since she knows how, then end the call and keep working through your queue.",
+   "Silence the beeping, leave the dial alone, and mention the daughter's request in the shift note at the end of the visit."
+  ],
+  "why": "Caregivers provide nonmedical care and do not operate or adjust oxygen equipment, even when family offers permission. The caregiver keeps the client safe, the office takes ownership, and 911 applies if breathing becomes severely difficult.",
+  "assesses": "Holding a nonmedical boundary under family pressure.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "instr",
+  "type": "mc",
+  "title": "Written notes outrank an automated summary",
+  "stem": "Before a visit, a caregiver listens to the app's AI Summary, which says the client walks independently. The full client notes, updated yesterday, say the client now needs a walker and someone standing by. The caregiver calls you from the doorway because the client wants to walk to the kitchen alone.",
+  "ask": "What do you tell the caregiver?",
+  "options": [
+   "Follow the full notes. Stay beside the client with the walker in reach, and report the outdated summary to the office.",
+   "Follow the AI Summary, because it updates itself with every new note and stays more current than a note one person typed.",
+   "Let the client walk alone this time, then sort out afterward which of the two sources was right.",
+   "Ask the client which instruction is correct, then follow whatever the client says she prefers at the moment."
+  ],
+  "why": "The AI Summary is a preparation aid. It does not replace the full client, provider and service notes, and the office corrects any gap when someone reports it.",
+  "assesses": "Following the authoritative source and escalating a discrepancy.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "instr",
+  "type": "mc",
+  "title": "Phone use during a service",
+  "stem": "A new caregiver calls you during a visit while the client naps. A friend texted, the office messaged to confirm the client's snack time, and the shift note still needs completing. She asks what the phone policy allows.",
+  "ask": "What do you tell her?",
+  "options": [
+   "Answer the office message and finish the shift note in the app. Leave the friend's text until the service ends.",
+   "Send the friend one quick reply while the client sleeps, then answer the office message and finish the shift note.",
+   "Handle all three in the order they arrived, because the client is safe, resting and not asking for anything.",
+   "Put the phone away for the whole visit, and answer the office message and the shift note after the service ends."
+  ],
+  "why": "Personal phone use is not allowed during a service. Communicating with the office, using the app, and completing documentation are allowed, so the caregiver answers the office promptly.",
+  "assesses": "Applying a written rule precisely, including what it permits.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "acc",
+  "type": "entry",
+  "title": "Checking a confirmation against the record",
+  "stem": "Compare your draft confirmation with the verified booking record. The six details are name, client ID, date, start time, end time and address.",
+  "context": [
+   {
+    "label": "Verified booking record",
+    "text": "Elena Torres | C-1042 | 04/17 | 9:30 a.m. to 1:30 p.m. | 88 Pine St"
+   },
+   {
+    "label": "Your draft confirmation",
+    "text": "Elena Torres | C-1024 | 04/17 | 9:30 a.m. to 2:30 p.m. | 88 Pine Ave"
+   }
+  ],
+  "fields": [
+   {
+    "label": "How many of the six details do not match the record?",
+    "hint": "Enter a number",
+    "accept": [
+     "3"
+    ]
+   },
+   {
+    "label": "End time on the verified record",
+    "hint": "Format: h:mm am or h:mm pm",
+    "accept": [
+     "1:30pm"
+    ]
+   }
+  ],
+  "why": "Three details differ: the client ID (1042 versus 1024), the end time (1:30 versus 2:30) and the address (Pine St versus Pine Ave). The record, not the draft, holds the correct end time.",
+  "assesses": "Character-level comparison of identifiers, times and addresses."
+ },
+ {
+  "sec": "acc",
+  "type": "mc",
+  "critical": true,
+  "title": "Documenting a voicemail",
+  "stem": "At 9:08 a.m., you call a caregiver to ask whether they can cover an open visit. The call goes to voicemail and you leave a message. The caregiver has not called back, and no replacement is arranged. You now document the call.",
+  "ask": "Which note records what happened?",
+  "options": [
+   "9:08 a.m.: called caregiver about open visit, left voicemail, no reply yet. Coverage is still open.",
+   "9:08 a.m.: called caregiver about open visit. Caregiver likely available based on past shifts. Waiting for confirmation.",
+   "9:08 a.m.: contacted caregiver about open visit. Caregiver informed and coverage should be arranged shortly.",
+   "9:08 a.m.: caregiver did not pick up, which means they cannot take the visit. Marked as declined."
+  ],
+  "why": "A good note records only what you observed: the time, the action, the lack of reply and the open status. Each wrong note invents a guess, an outcome or a refusal.",
+  "assesses": "Recording facts without inventing outcomes.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "acc",
+  "type": "mc",
+  "critical": true,
+  "title": "Two clients with the same name",
+  "stem": "A caller named Maria Lopez asks to move Friday's visit. Your search finds two Maria Lopez profiles. One has a Friday visit at 10:00 a.m. and the other has a Friday visit at 2:00 p.m. You have not confirmed who is calling.",
+  "ask": "What do you do before changing anything?",
+  "options": [
+   "Verify the caller using the approved identifying details on file, then edit only the profile that matches her.",
+   "Ask which time her Friday visit is and edit whichever profile matches the time she gives you on the phone.",
+   "Edit the profile with the most recent activity, then confirm the new time with her at the end of the call.",
+   "Edit both profiles to the new time, then delete the wrong change once she confirms exactly which visit she meant."
+  ],
+  "why": "A matching name and a plausible visit time do not prove identity. Verifying with approved details protects both clients' records.",
+  "assesses": "Protecting record accuracy when a name alone is insufficient."
+ },
+ {
+  "sec": "acc",
+  "type": "mc",
+  "title": "Correcting your own mistake",
+  "stem": "Two days ago you told a client's son that tomorrow's visit starts at 3:00 p.m. You now see the record says 2:00 p.m. No one has noticed the mistake.",
+  "ask": "What do you do?",
+  "options": [
+   "Call the son today with the correct time, tell your lead what happened, and record the correction.",
+   "Wait to see whether the son arrives at 3:00 p.m., and explain only if someone raises the problem later.",
+   "Text the caregiver to arrive at 3:00 p.m. so the visit matches what you already told the son.",
+   "Mention it at your next weekly check-in, since the record already shows the correct start time of 2:00 p.m."
+  ],
+  "why": "The record is right but a person holds the wrong time. A reliable CareCoach corrects the person immediately, tells the lead, and documents it before the visit.",
+  "assesses": "Prompt, transparent correction of your own error."
+ },
+ {
+  "sec": "acc",
+  "type": "mc",
+  "title": "Owning a missed task",
+  "stem": "Your lead asks why yesterday's client note is missing. The note was your job. You meant to write it, but a busy queue interrupted you and you forgot.",
+  "ask": "What do you say and do?",
+  "options": [
+   "Say the note was yours, write it now with the real time entered, and explain how you will prevent a repeat.",
+   "Say the phone queue was too busy yesterday for anyone to finish their notes, and write the note now.",
+   "Write the note now and set its time to yesterday's visit so the record looks complete and nobody asks.",
+   "Say you assumed another CareCoach on shift would write it, and write the note now if your lead still wants it."
+  ],
+  "why": "Accountability means owning the task, telling the truth, fixing it with an honest timestamp and preventing a repeat. Backdating and blaming others both damage trust.",
+  "assesses": "Ownership, honesty and prevention."
+ },
+ {
+  "sec": "pri",
+  "type": "rank",
+  "title": "Ranking four open items",
+  "stem": "It is 9:00 a.m. and you own all four items below. Put them in the order you will act on them, first action at the top.",
+  "items": [
+   "A caregiver cancelled a visit that starts at 9:30 a.m., and no replacement has confirmed.",
+   "A client left a message at 8:45 a.m. and expects a callback by noon.",
+   "Your weekly activity report is due at 5:00 p.m.",
+   "A caregiver emailed a general question about the next newsletter, with no deadline."
+  ],
+  "why": "Order by consequence and deadline: a visit starting in 30 minutes, then a promised noon callback, then the 5:00 p.m. report, then the question with no deadline.",
+  "assesses": "Ranking by impact and time."
+ },
+ {
+  "sec": "pri",
+  "type": "rank",
+  "title": "Ranking five items that arrive together",
+  "stem": "Five items reach you within ten minutes. Put them in the order you will act on them, first action at the top.",
+  "items": [
+   "An on-site caregiver reports that a client fell, is awake, and complains of hip pain.",
+   "A visit starts in 45 minutes and has no confirmed caregiver.",
+   "Your supervisor needs a staffing summary by 3:00 p.m.",
+   "A client asked an invoice question this morning and expects a reply by end of day.",
+   "A caregiver asks about next month's availability, with no deadline."
+  ],
+  "why": "A possible injury comes first, followed by the nearest service deadline, then the 3:00 p.m. supervisor request, the end-of-day client reply, and the item with no deadline.",
+  "assesses": "Ranking safety, service impact and deadlines together."
+ },
+ {
+  "sec": "pri",
+  "type": "mc",
+  "title": "A new task during an urgent one",
+  "stem": "It is 10:15 a.m. You are coordinating coverage for a visit that starts in 40 minutes with no confirmed caregiver. Your supervisor messages: 'Please update the training spreadsheet by noon.'",
+  "ask": "What is the best reply?",
+  "options": [
+   "'I am covering a visit that starts in 40 minutes. I will do the spreadsheet right after and still finish by noon.'",
+   "'Understood, I will begin the spreadsheet now.' Then pause the coverage calls until the spreadsheet is done.",
+   "'I cannot take the spreadsheet today because I have an uncovered visit. Please give it to someone else.'",
+   "Send no reply, split your time between both tasks, and hope each one finishes before its deadline."
+  ],
+  "why": "The best reply states the conflict, offers a realistic plan that protects the client, keeps the deadline, and invites the supervisor to change the order.",
+  "assesses": "Prioritizing without ignoring or refusing a manager."
+ },
+ {
+  "sec": "pri",
+  "type": "mc",
+  "title": "Starting a crowded task list",
+  "stem": "Your shift starts with 12 open items in your task list. Most have no due time, and several affect clients today.",
+  "ask": "What do you do first?",
+  "options": [
+   "Add a due time and client impact to each item, then work in order of same-day client impact and deadline.",
+   "Start with the oldest item and work forward, so nothing stays open longer than it already has.",
+   "Start with the quickest items to clear the list fast, which builds momentum for the harder items.",
+   "Start with the item from the person who has messaged you the most times, since that person is waiting."
+  ],
+  "why": "Items without due times cannot be ranked. Adding impact and timing turns a pile into an ordered plan.",
+  "assesses": "Creating a ranking method instead of reacting."
+ },
+ {
+  "sec": "pri",
+  "type": "mc",
+  "title": "Interrupted mid-change",
+  "stem": "You are halfway through changing a client's visit time. You updated the time in the client record but have not yet informed the caregiver or sent the confirmation. A caregiver then calls: she is 30 minutes late to a visit where the client waits alone at the door.",
+  "ask": "What do you do?",
+  "options": [
+   "Write down what you changed and what remains, take the late caregiver call, then return and finish the change.",
+   "Finish the visit change first since you already started it, then call the caregiver back within a few minutes of finishing.",
+   "Take the call and rely on memory to finish the visit change as soon as the late caregiver issue is resolved.",
+   "Take the call and leave the half-finished change open in a browser tab as a reminder to return to it."
+  ],
+  "why": "A client waiting alone is more urgent, but a half-finished change is a risk. A written stopping point protects both.",
+  "assesses": "Switching to urgent work while preserving unfinished work."
+ },
+ {
+  "sec": "sched",
+  "type": "mc",
+  "title": "Choosing the replacement caregiver",
+  "stem": "A caregiver cancelled a 2:00 p.m. to 6:00 p.m. visit in Roseville today. Your rule: the replacement must be free for the whole visit, arrive by 2:00 p.m., and stay at 40 hours or fewer this week.",
+  "context": [
+   {
+    "label": "Available caregivers",
+    "text": "Ana: free 1:00 to 7:00 p.m., 12 minutes away, 28 hours scheduled this week.\nBen: free 2:00 to 6:00 p.m., 15 minutes away, 38 hours scheduled this week.\nCarla: free 3:00 to 8:00 p.m., 10 minutes away, 20 hours scheduled this week.\nDev: free 2:00 to 6:30 p.m., finishing another visit at 1:45 p.m. that sits 40 minutes away, 25 hours scheduled this week."
+   }
+  ],
+  "ask": "Which caregiver meets every part of the rule?",
+  "options": [
+   "Ana",
+   "Ben",
+   "Carla",
+   "Dev"
+  ],
+  "why": "Ben would reach 42 hours, Carla starts at 3:00 p.m., and Dev reaches the visit at about 2:25 p.m. Ana meets every condition.",
+  "assesses": "Applying availability, travel and overtime limits together."
+ },
+ {
+  "sec": "sched",
+  "type": "mc",
+  "title": "A late cancellation pattern",
+  "stem": "At 8:00 p.m., a caregiver messages that she cannot work tomorrow's 8:00 a.m. visit because of a personal conflict. This is her third late cancellation this month.",
+  "ask": "What is your best next step?",
+  "options": [
+   "Start finding coverage tonight, log the request and the pattern with dates, and report both to your lead.",
+   "Wait until morning in case she changes her mind, then look for coverage only if she does not arrive for the visit.",
+   "Tell her she must work the visit, and take no further action unless she fails to show up tomorrow.",
+   "Approve the request, thank her for the notice, and skip the log since the notice came early enough."
+  ],
+  "why": "The client still needs a caregiver, so coverage starts now. The pattern belongs in the record and with the lead so someone addresses it.",
+  "assesses": "Protecting the visit and surfacing a pattern."
+ },
+ {
+  "sec": "sched",
+  "type": "mc",
+  "title": "Back-to-back visits that do not fit",
+  "stem": "Maya has two visits. Visit 1 is in Folsom from 9:00 a.m. to 12:00 p.m. Visit 2 is in Davis and starts at 12:30 p.m. The drive between them takes 55 minutes.",
+  "ask": "What is the best way to fix the schedule?",
+  "options": [
+   "Maya cannot reach Davis before 12:55 p.m. Ask the Visit 2 client to move the start to 1:00 p.m., or reassign it.",
+   "Tell Maya to leave Folsom at 11:30 a.m. so she arrives in Davis on time, even if the first visit ends early.",
+   "Leave both visits as scheduled and warn the Davis client to expect Maya about 25 minutes after the start.",
+   "Move the Davis visit to another day without asking the client, since the conflict is clear and the day is full."
+  ],
+  "why": "Shortening Visit 1 shorts that client, accepting a known delay breaks the Visit 2 start time, and moving a visit without the client's agreement skips the confirmation step.",
+  "assesses": "Detecting a travel conflict and fixing it with the right people."
+ },
+ {
+  "sec": "sched",
+  "type": "mc",
+  "title": "A private arrangement request",
+  "stem": "A client offers a caregiver cash to stay one extra hour on Saturday. The caregiver messages you to ask whether that is fine.",
+  "ask": "How do you respond?",
+  "options": [
+   "Tell her not to agree privately. Take the request, check coverage, and confirm any extra time through the Care Team.",
+   "Tell her yes, because the client pays for the hour and the original visit continues exactly as planned for everyone.",
+   "Tell her the decision is hers, since the extra hour falls on her own time and the client already asked.",
+   "Tell her no, then tell the client the request is denied without checking whether the extra hour is possible."
+  ],
+  "why": "A CareCoach must review and confirm any change to a service's date, time, duration or assignment. Private arrangements are not allowed.",
+  "assesses": "Routing schedule changes through the correct channel.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "sched",
+  "type": "mc",
+  "title": "Same-day request timing",
+  "stem": "It is 11:00 a.m. A client tells you she wants to schedule a visit in the app for 12:30 p.m. today.",
+  "ask": "What do you tell her?",
+  "options": [
+   "Scheduled requests start at least 2 hours ahead, so 1:00 p.m. is the earliest in the app. Offer to ask the Care Team.",
+   "Enter 12:30 p.m. and submit it. The app will accept it, and the Care Team will find someone as soon as possible.",
+   "Tell her no visit is possible today, because the app closes same-day scheduling once the morning is over.",
+   "Tell her to schedule 1:00 p.m. in the app, and promise that a caregiver will arrive by 12:30 p.m. anyway."
+  ],
+  "why": "The Help page says a scheduled request must start at least 2 hours in the future. A good answer states the rule, offers the nearest option and a real next step without promising an arrival time.",
+  "assesses": "Applying a published scheduling rule to a live request.",
+  "source": {
+   "label": "alice.care Help page",
+   "url": "https://www.alice.care/help/"
+  }
+ },
+ {
+  "sec": "auth",
+  "type": "mc",
+  "title": "Asked to rewrite a note",
+  "stem": "Your lead says: 'Your note from yesterday says only \"client fine.\" Please rewrite it with specifics and send it by 3:00 p.m.' You believe the short note was acceptable.",
+  "ask": "What do you say?",
+  "options": [
+   "'Thank you. I will rewrite it with the care I gave, meals, and the client's condition, and send it by 3:00 p.m.'",
+   "'I wrote what happened. Other CareCoaches write short notes too, but I can change it if you really insist.'",
+   "'I will fix it. The queue is busy today, so I will probably get to the rewrite sometime tomorrow.'",
+   "'Before I change anything, can you show me which other notes got this same feedback from you in the past?'"
+  ],
+  "why": "The strong reply accepts the direction, states exactly what will change, and commits to the deadline. The wrong replies defend, delay or deflect.",
+  "assesses": "Responding to correction without defensiveness."
+ },
+ {
+  "sec": "auth",
+  "type": "mc",
+  "title": "Disagreeing with the order of calls",
+  "stem": "Your lead tells you to call three caregivers in the order printed on the coverage list. You believe calling the closest caregiver first would fill the visit faster.",
+  "ask": "What do you do?",
+  "options": [
+   "Call in the printed order, and after the visit is covered, share your closest-first idea with your lead.",
+   "Share your closest-first idea first and wait for your lead's approval before you call anyone on the list.",
+   "Call the closest caregiver first and explain your reason to your lead after the visit is covered.",
+   "Call in the printed order, say nothing about your idea, and plan to use your own order next time."
+  ],
+  "why": "A reliable CareCoach follows a reasonable instruction during a live issue and raises ideas afterward. Waiting delays coverage, and overriding or quietly resenting the instruction breaks trust.",
+  "assesses": "Following direction while still contributing ideas."
+ },
+ {
+  "sec": "auth",
+  "type": "mc",
+  "title": "Correction in front of the team",
+  "stem": "During a team huddle, your lead says your weekly schedule summary left out two visits. You suspect a system export caused the gap, but you have not checked.",
+  "ask": "How do you respond?",
+  "options": [
+   "Say thanks for catching it, ask for the two visit IDs, fix them right after the huddle, and report back.",
+   "Explain that the system export dropped the visits and the error is not yours, before you check anything.",
+   "Say nothing in the huddle, then fix the visits afterward without confirming exactly which two were missing.",
+   "Say your lead should raise corrections privately instead of in front of the whole team, then fix them."
+  ],
+  "why": "Accepting the correction, getting exact details and reporting back shows ownership. Blaming the tool before checking, staying silent, or objecting to the setting all avoid it.",
+  "assesses": "Receiving public correction professionally."
+ },
+ {
+  "sec": "auth",
+  "type": "mc",
+  "title": "A repeated reminder",
+  "stem": "For the second time, your lead reminds you to confirm visit times with caregivers by phone, not text. Last week you agreed, then kept texting because it was faster.",
+  "ask": "What is the best reply?",
+  "options": [
+   "Tell your lead you understand, switch to phone confirmations today, and set a task reminder so you do not slip.",
+   "Tell your lead that texting works fine for you and ask for a permanent exception to the phone rule for urgent items.",
+   "Tell your lead you already know the rule and promise to text only when you are in a real rush.",
+   "Agree again, keep texting because it is faster, and wait to see whether anyone raises it a third time."
+  ],
+  "why": "Following through means changing behavior and building a reminder. Arguing, partial compliance and empty agreement repeat the problem.",
+  "assesses": "Following through on repeated direction."
+ },
+ {
+  "sec": "auth",
+  "type": "mc",
+  "title": "Reporting unfinished work honestly",
+  "stem": "At 2:00 p.m. your lead asks whether you finished the six callbacks she assigned at 9:00 a.m. You finished four.",
+  "ask": "What do you say?",
+  "options": [
+   "'Four are done. I still owe two, and I will finish them by 2:45 p.m. and tell you when they are done.'",
+   "'All done.' Then finish the last two callbacks in the next ten minutes before anyone checks the log.",
+   "'Four are done, but other CareCoaches kept interrupting me, so the last two slipped through the day.'",
+   "'Let me check on that and get back to you a little later this afternoon with the exact numbers.'"
+  ],
+  "why": "The honest status gives the count, the gap, a finish time and a promise to report back. The wrong replies hide, excuse or stall.",
+  "assesses": "Honest status reporting to a manager."
+ },
+ {
+  "sec": "comm",
+  "type": "mc",
+  "critical": true,
+  "title": "An upset client asks for a guarantee",
+  "stem": "A caregiver cancelled, and the client calls upset: 'Can you guarantee someone will be here at 9:00?' You contacted three possible replacements, and none has accepted yet.",
+  "ask": "What do you say?",
+  "options": [
+   "'I understand how stressful this is. No one has accepted yet, so I cannot promise a time. I will call you by 8:30 either way.'",
+   "'I promise someone will be at your door at 9:00, so please do not worry about it while I make it happen for you.'",
+   "'Please calm down. Cancellations happen all the time, and the best I can do right now is ask you to wait for news.'",
+   "'The caregiver's schedule is not something our office controls, so you may want to ask the caregiver directly about what happened.'"
+  ],
+  "why": "The best answer acknowledges the feeling, states the known facts, avoids an unsupported promise, and sets a specific time for the next update.",
+  "assesses": "Calm, honest communication with a specific next step."
+ },
+ {
+  "sec": "comm",
+  "type": "mc",
+  "title": "A client asks for medical advice",
+  "stem": "A client tells you on the phone that her ankles look more swollen than yesterday. She asks whether she should take her blood pressure pill early to help.",
+  "ask": "What do you say?",
+  "options": [
+   "'I cannot advise on symptoms or medicine because we give nonmedical care. Please call your doctor or pharmacist today, and 911 if it feels severe.'",
+   "'Swollen ankles are common with this kind of condition, so taking the pill a little early is fine if you feel worse. I will note it in your file today.'",
+   "'I cannot discuss that at all, and it is not something our office can help you with. Please call someone else about it today.'",
+   "'Take the pill at the usual time and check the swelling again tomorrow morning. I will make a note of it for the file.'"
+  ],
+  "why": "A CareCoach stays within nonmedical limits, shows concern, points the client to the right professional, gives emergency guidance, and informs the office.",
+  "assesses": "Holding a boundary with warmth and a useful next step.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "comm",
+  "type": "mc",
+  "title": "Leaving a clear voicemail",
+  "stem": "A caregiver cancelled a client's 2:00 p.m. visit today. The client, Mr. Cole, does not answer, so you leave a voicemail. You are Priya, and you will call again by 12:30 p.m.",
+  "ask": "Which voicemail works best?",
+  "options": [
+   "'Hi Mr. Cole, this is Priya from alice.care. Your caregiver for today's 2:00 p.m. visit cancelled. I am arranging a replacement and will call you by 12:30 p.m. You can reach me before then at 916-269-1337.'",
+   "'Hi Mr. Cole, this is Priya from alice.care. We have a situation with your visit today and need to talk, so please call the office back as soon as you get a chance today.'",
+   "'Hi Mr. Cole, this is Priya from alice.care. Your caregiver cancelled, but a replacement will arrive at 2:00 p.m. as planned, so nothing changes and you do not need to call us back at all, since the problem is already solved.'",
+   "'Hi Mr. Cole, Priya here. Sorry about the cancellation, which was our system's fault. Hopefully someone shows up today, and if not, you can always reschedule for next week sometime.'"
+  ],
+  "why": "A good voicemail names the caller and company, states the fact, says what you are doing, gives a callback time and a number, and makes no unsupported promise.",
+  "assesses": "Clear, complete, honest message content."
+ },
+ {
+  "sec": "comm",
+  "type": "mc",
+  "title": "A client criticizes the company",
+  "stem": "A client tells you: 'Your office never calls back, and your caregivers are always late.' You have no record of earlier calls and were not involved.",
+  "ask": "How do you respond?",
+  "options": [
+   "'I am sorry you had that experience. Can you give me the dates? I will review them with my supervisor and call you tomorrow by 4:00 p.m.'",
+   "'That is not accurate. Most of our clients are happy with our callbacks and arrival times, so this is very unusual for us and I would not worry about it.'",
+   "'You are right. Our evening staff is disorganized, and I have seen it myself, so I understand why you are upset with us.'",
+   "'I am sorry about that. I can take 10 percent off your next visit to make up for it, and I will note the account.'"
+  ],
+  "why": "Representing the company means listening, collecting specifics, taking ownership of the follow-up and giving a time, without arguing, blaming colleagues or promising discounts you cannot authorize.",
+  "assesses": "Representing alice.care under criticism."
+ },
+ {
+  "sec": "comm",
+  "type": "mc",
+  "title": "A request for your personal number",
+  "stem": "A client asks for your personal cell number 'so I can skip the office when I need a change.'",
+  "ask": "How do you respond?",
+  "options": [
+   "'I keep my personal number private, but the CareCoach line is 916-269-1337, and I will handle changes with our Care Team.'",
+   "'I can share it for emergencies only, but please do not use it to ask for schedule changes or extra visits.'",
+   "'Company policy forbids that, so I cannot help you with it. You will need to find another way to reach us.'",
+   "'I will give you my supervisor's cell number instead, since he can approve changes faster than the office can.'"
+  ],
+  "why": "Staff keep personal contact details private and route changes through approved channels. The best reply declines kindly and gives the approved alternative.",
+  "assesses": "Declining politely and redirecting to the approved channel.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "proc",
+  "type": "rank",
+  "title": "Cancelling a recurring request in the app",
+  "stem": "A signed-in client wants to stop an entire recurring series. Put the app steps from the Help page in order, first step at the top.",
+  "items": [
+   "Open the app and sign in.",
+   "Tap the three horizontal lines in the top-left corner to open the menu.",
+   "Select Recurring Cases.",
+   "Tap Next until you find the request.",
+   "Tap Delete Request and confirm when prompted."
+  ],
+  "why": "The Help page lists these five steps in this order.",
+  "assesses": "Absorbing and ordering a multi-step workflow.",
+  "source": {
+   "label": "alice.care Help page",
+   "url": "https://www.alice.care/help/"
+  }
+ },
+ {
+  "sec": "proc",
+  "type": "mc",
+  "title": "Adding a service during a visit",
+  "stem": "A client wants one more task during a visit that is already underway, and you guide her through the app.",
+  "ask": "Which sequence matches the Help page, including what happens if the caregiver cannot take on more?",
+  "options": [
+   "Ask the caregiver to enable the add services option in her app, tap Add Services in the client app and pick the tasks, and create a new request if she cannot take more.",
+   "Tap Add Services in the client app and choose the extra tasks, ask the caregiver to enable the option afterward, and ask her to do the task informally if the option fails.",
+   "Ask the caregiver to enable the add services option, tap Add Services in the client app, and cancel and rebook the whole request if the caregiver cannot take more.",
+   "Ask the caregiver to add the task to the shift note, tap Add Services after the visit ends, and create a new request only if the client disputes the fee."
+  ],
+  "why": "The caregiver enables the option first, then the client adds services. If the caregiver cannot take more, the client creates a new service request.",
+  "assesses": "Sequencing and branching in a published process.",
+  "source": {
+   "label": "alice.care Help page",
+   "url": "https://www.alice.care/help/"
+  }
+ },
+ {
+  "sec": "proc",
+  "type": "mc",
+  "title": "Applying the cancellation policy",
+  "stem": "A client cancels a scheduled visit 20 hours before it starts. No exception applies.",
+  "ask": "Which statement matches the published policy for the client's charge and the caregiver's pay?",
+  "options": [
+   "The client owes the full service fee, and the caregiver receives pay for the full service.",
+   "The client owes half the fee, and the caregiver receives pay for travel time only.",
+   "The client owes the full service fee, and the caregiver receives nothing because the visit did not happen.",
+   "The client owes nothing because the app processed the cancellation, and the caregiver receives pay for the full service."
+  ],
+  "why": "Cancelling or reducing hours less than 48 hours before the visit carries the full service fee. A provider receives pay for the full service when a client cancels within 24 hours.",
+  "assesses": "Applying two different time thresholds to one case.",
+  "source": {
+   "label": "alice.care Cancellation Policy",
+   "url": "https://www.alice.care/cancellation/"
+  }
+ },
+ {
+  "sec": "proc",
+  "type": "mc",
+  "critical": true,
+  "title": "Medication in food",
+  "stem": "A client cannot swallow pills and takes them in applesauce. Her daughter filled the weekly pill organizer and asks the caregiver to drop Tuesday's pill into the applesauce for her mother. The caregiver calls you.",
+  "ask": "What do you tell the caregiver?",
+  "options": [
+   "Do not take the pill out or put it in food. Tell the daughter you must check with the office, and record the request.",
+   "Take the pill from the organizer and place it in the applesauce, since the daughter already prepared the dose for that day.",
+   "Put the pill on a spoonful of applesauce for her to eat, since she still swallows it herself without any help.",
+   "Stir the pill into the applesauce, but only while the daughter watches and says yes to each step of it."
+  ],
+  "why": "Removing medication from an organizer or placing it in food or a beverage counts as administration and falls outside nonmedical care, even when a family member prepared the dose. The aide stops and contacts the office.",
+  "assesses": "Recognizing a nonmedical scope limit in a realistic situation.",
+  "source": {
+   "label": "alice.care caregiver policy newsletter, Sep to Oct 2026 (internal)",
+   "url": ""
+  }
+ },
+ {
+  "sec": "proc",
+  "type": "mc",
+  "critical": true,
+  "title": "A threat to a caregiver",
+  "stem": "A caregiver calls you from her car. A client's neighbor shouted threats at her in the driveway, and she wants to stop the visit. She is not hurt.",
+  "ask": "Besides making sure she is safe, what do you tell her to do?",
+  "options": [
+   "Cancel the request in the app, contact a supervisor, and submit an incident report.",
+   "Cancel the request in the app and skip any report, since nobody actually touched or hurt her.",
+   "Finish the visit as planned and raise the issue at the next scheduled team meeting instead.",
+   "Ask the client to approve an incident report before she submits it, since the neighbor was at the home."
+  ],
+  "why": "The Cancellation Policy says a provider who faces a threat contacts a supervisor and submits an incident report. A threat counts even when no one is injured.",
+  "assesses": "Required escalation after a safety threat.",
+  "source": {
+   "label": "alice.care Cancellation Policy",
+   "url": "https://www.alice.care/cancellation/"
+  }
+ },
+ {
+  "sec": "ret",
+  "type": "mc",
+  "recall": true,
+  "title": "Recall: gate code",
+  "stem": "Think back to the client briefing you read earlier. You cannot view it again.",
+  "ask": "What is the gate code at Margaret Ellison's home?",
+  "options": [
+   "4471",
+   "4417",
+   "4741",
+   "1744"
+  ],
+  "why": "The briefing gave the gate code 4471.",
+  "assesses": "Recalling a specific number."
+ },
+ {
+  "sec": "ret",
+  "type": "mc",
+  "recall": true,
+  "title": "Recall: updating the family",
+  "stem": "Think back to the client briefing you read earlier.",
+  "ask": "How does Margaret's son want you to update him after the visit?",
+  "options": [
+   "By text message after the visit.",
+   "By phone call after the visit.",
+   "By text message during the visit.",
+   "By email the next morning."
+  ],
+  "why": "Daniel Ellison wants a text message after the visit, not a phone call.",
+  "assesses": "Recalling a communication preference."
+ },
+ {
+  "sec": "ret",
+  "type": "mc",
+  "recall": true,
+  "title": "Recall: mobility and showers",
+  "stem": "Think back to the client briefing you read earlier.",
+  "ask": "What did the briefing say about Margaret's mobility and showers?",
+  "options": [
+   "She uses a walker, and someone stands by during every shower.",
+   "She uses a wheelchair, and a caregiver transfers her to a shower chair.",
+   "She walks without a device and showers alone.",
+   "She uses a walker and showers alone with the door closed."
+  ],
+  "why": "The briefing said she uses a walker, not a wheelchair, and that someone stands by during every shower.",
+  "assesses": "Recalling a safety-relevant care instruction."
+ },
+ {
+  "sec": "ret",
+  "type": "mc",
+  "recall": true,
+  "title": "Recall: snack and food restriction",
+  "stem": "Think back to the client briefing you read earlier.",
+  "ask": "When is Margaret's snack, and what food does she avoid?",
+  "options": [
+   "Snack at 3:00 p.m.; she does not eat pork.",
+   "Snack at 3:30 p.m.; she does not eat pork.",
+   "Snack at 3:00 p.m.; she does not eat dairy.",
+   "Snack at 2:30 p.m.; she does not eat dairy."
+  ],
+  "why": "The briefing set the snack at 3:00 p.m. and said she does not eat pork.",
+  "assesses": "Recalling a time and a dietary detail together."
+ },
+ {
+  "sec": "ret",
+  "type": "mc",
+  "recall": true,
+  "title": "Recall: what nobody told you",
+  "stem": "Think back to the client briefing you read earlier. A reliable CareCoach asks only for information nobody has provided yet.",
+  "ask": "Which detail did the briefing NOT include, so you would need to ask for it?",
+  "options": [
+   "The phone number of her pharmacy.",
+   "Where to park when you arrive at her home.",
+   "Where her dog stays during visits.",
+   "The gate code for the entrance."
+  ],
+  "why": "The briefing covered parking, the dog and the gate code. It did not give a pharmacy phone number.",
+  "assesses": "Separating what you already know from what you must ask."
+ }
+];
+if (typeof module !== 'undefined') module.exports = { COMPETENCIES, BRIEFING, QUESTIONS };
+
+</script>
+<script>
+(function () {
+  "use strict";
+  // ===== Configuration =====
+  var VERSION = "2.0 (December 2026)";
+  var RESULT_EMAIL = "tom@alicecare.com";
+  var REVEAL_KEY = false;           // true adds the correct answer and explanation to each question in the PDF
+  var FLAG_BELOW = 0.6;             // a competency below 60 percent correct triggers a follow-up flag
+  var SKEY = "alicecare_carecoach_v2";
+  var LETTERS = ["A", "B", "C", "D", "E"];
+
+  // ===== Helpers =====
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function identity(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[\s.\-]/g, ""); }
+  function fmtDur(ms) { var s = Math.max(0, Math.floor(ms / 1000)); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  function fmtTime(ts) { try { return new Date(ts).toLocaleString([], { dateStyle: "medium", timeStyle: "medium" }); } catch (e) { return new Date(ts).toString(); } }
+  function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } }
+  function compOf(key) { for (var i = 0; i < COMPETENCIES.length; i++) if (COMPETENCIES[i].key === key) return COMPETENCIES[i]; }
+
+  // ===== State =====
+  function fresh() { return { stage: "intro", name: "", email: "", startTs: null, endTs: null, briefTs: null, briefMs: 0, idx: 0, orders: {}, ans: {}, changes: 0, ms: {}, leaves: 0 }; }
+  function load() { try { var r = sessionStorage.getItem(SKEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function save() { try { sessionStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
+  if (/[?&]reset=1/.test(location.search)) { try { sessionStorage.removeItem(SKEY); } catch (e) {} }
+  var S = load() || fresh();
+  var curStart = null;
+  var timerHandle = null;
+  var pendingFinish = false;
+  var missing = [];
+
+  // ===== Answered logic =====
+  function answered(i) {
+    var q = QUESTIONS[i], a = S.ans[i];
+    if (q.type === "mc") return a !== undefined && a !== null;
+    if (q.type === "rank") return !!(a && a.confirmed);
+    if (q.type === "entry") return !!(a && a.length === q.fields.length && a.every(function (v) { return String(v || "").trim() !== ""; }));
+    return false;
+  }
+  function answeredCount() { var n = 0; for (var i = 0; i < QUESTIONS.length; i++) if (answered(i)) n++; return n; }
+
+  // ===== Scoring =====
+  function itemScore(i) {
+    var q = QUESTIONS[i], a = S.ans[i];
+    if (q.type === "mc") return a === 0 ? 1 : 0;
+    if (q.type === "rank") {
+      if (!a) return 0;
+      var o = a.order, conc = 0, tot = 0;
+      for (var x = 0; x < o.length; x++) for (var y = x + 1; y < o.length; y++) { tot++; if (o[x] < o[y]) conc++; }
+      return tot ? conc / tot : 0;
+    }
+    if (q.type === "entry") {
+      if (!a) return 0;
+      var ok = 0;
+      q.fields.forEach(function (f, k) { if (f.accept.indexOf(norm(a[k])) !== -1) ok++; });
+      return ok / q.fields.length;
+    }
+    return 0;
+  }
+  function compute() {
+    var comps = COMPETENCIES.map(function (c) { return { c: c, earned: 0, n: 0, points: 0, flag: false }; });
+    var items = [];
+    QUESTIONS.forEach(function (q, i) {
+      var pts = itemScore(i);
+      var ci = COMPETENCIES.findIndex(function (c) { return c.key === q.sec; });
+      comps[ci].earned += pts; comps[ci].n++;
+      items.push({ i: i, pts: pts });
+    });
+    var total = 0;
+    comps.forEach(function (x) { x.points = x.c.weight * x.earned / x.n; x.flag = (x.earned / x.n) < FLAG_BELOW; total += x.points; });
+    var flags = [];
+    QUESTIONS.forEach(function (q, i) { if (q.critical && items[i].pts < 1) flags.push(i); });
+    var earnedAll = 0; items.forEach(function (it) { earnedAll += it.pts; });
+    return { total: Math.round(total * 10) / 10, comps: comps, items: items, flags: flags, earnedAll: Math.round(earnedAll * 10) / 10 };
+  }
+  function bandOf(t) {
+    if (t >= 85) return { name: "Strong knowledge and judgment indicators", short: "85 to 100" };
+    if (t >= 70) return { name: "Targeted training recommended", short: "70 to below 85" };
+    return { name: "Further learning and assessment recommended", short: "Below 70" };
+  }
+
+  // ===== Screens =====
+  function show(name) {
+    ["intro", "brief", "quiz", "result"].forEach(function (n) { $("screen-" + n).hidden = (n !== name); });
+    window.scrollTo(0, 0);
+  }
+  function elapsed() { return (S.endTs || Date.now()) - S.startTs; }
+  function tick() { if ($("timerTxt") && S.startTs) $("timerTxt").textContent = fmtDur(elapsed()); }
+  function startTimer() { if (timerHandle) clearInterval(timerHandle); tick(); timerHandle = setInterval(function () { if (S.endTs) { clearInterval(timerHandle); } tick(); }, 1000); }
+
+  // ===== Intro =====
+  $("verLbl").textContent = "Version " + VERSION;
+  $("btnStart").addEventListener("click", function () {
+    var name = $("inName").value.trim(), email = $("inEmail").value.trim();
+    if (name.length < 2) { $("introErr").textContent = "Enter your full name."; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("introErr").textContent = "Enter a valid email address."; return; }
+    $("introErr").textContent = "";
+    S = fresh(); S.name = name; S.email = email; S.startTs = Date.now(); S.stage = "brief"; S.briefTs = Date.now();
+    QUESTIONS.forEach(function (q, i) {
+      if (q.type === "mc") S.orders[i] = shuffle(identity(q.options.length));
+      if (q.type === "rank") {
+        var o; do { o = shuffle(identity(q.items.length)); } while (o.every(function (v, k) { return v === k; }));
+        S.ans[i] = { order: o, confirmed: false };
+      }
+      if (q.type === "entry") S.ans[i] = q.fields.map(function () { return ""; });
+    });
+    save(); enterStage();
+  });
+
+  // ===== Briefing =====
+  function renderBrief() {
+    $("briefTitle").textContent = BRIEFING.title;
+    $("briefList").innerHTML = BRIEFING.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("");
+  }
+  $("btnBriefDone").addEventListener("click", function () {
+    S.briefMs = Date.now() - (S.briefTs || Date.now()); S.stage = "quiz"; S.idx = 0;
+    $("briefList").innerHTML = ""; save(); enterStage();
+  });
+
+  // ===== Quiz =====
+  function leaveQ() { if (curStart !== null) { S.ms[S.idx] = (S.ms[S.idx] || 0) + (Date.now() - curStart); curStart = null; } }
+  function goto(i) { leaveQ(); S.idx = Math.max(0, Math.min(QUESTIONS.length - 1, i)); save(); renderQuiz(); window.scrollTo(0, 0); }
+
+  function renderQuiz() {
+    var i = S.idx, q = QUESTIONS[i], c = compOf(q.sec);
+    curStart = Date.now();
+    $("secChip").textContent = c.name;
+    $("progTxt").textContent = "Question " + (i + 1) + " of " + QUESTIONS.length + "  |  " + answeredCount() + " answered";
+    $("barFill").style.width = (answeredCount() / QUESTIONS.length * 100) + "%";
+    var h = "";
+    h += '<div class="q-title">Question ' + (i + 1) + ": " + esc(q.title) + "</div>";
+    if (q.recall) h += '<div class="recall-note">Recall question. The briefing is no longer available.</div>';
+    h += '<div class="q-stem">' + esc(q.stem) + "</div>";
+    if (q.context) q.context.forEach(function (b) { h += '<div class="ctx"><div class="lbl">' + esc(b.label) + '</div><div class="txt">' + esc(b.text) + "</div></div>"; });
+    if (q.ask) h += '<div class="q-ask">' + esc(q.ask) + "</div>";
+
+    if (q.type === "mc") {
+      h += '<div class="opts" role="radiogroup">';
+      S.orders[i].forEach(function (orig, pos) {
+        h += '<button type="button" class="opt' + (S.ans[i] === orig ? " sel" : "") + '" data-k="' + orig + '" role="radio" aria-checked="' + (S.ans[i] === orig) + '"><span class="ltr">' + LETTERS[pos] + "</span><span>" + esc(q.options[orig]) + "</span></button>";
+      });
+      h += "</div>";
+    } else if (q.type === "rank") {
+      var a = S.ans[i];
+      h += '<ol class="rank">';
+      a.order.forEach(function (orig, pos) {
+        h += '<li><span class="rk-n">' + (pos + 1) + '</span><span class="rk-t">' + esc(q.items[orig]) + '</span><span class="rk-b">' +
+          '<button type="button" data-mv="-1" data-p="' + pos + '" aria-label="Move up"' + (pos === 0 ? " disabled" : "") + ">&#9650;</button>" +
+          '<button type="button" data-mv="1" data-p="' + pos + '" aria-label="Move down"' + (pos === a.order.length - 1 ? " disabled" : "") + ">&#9660;</button></span></li>";
+      });
+      h += '</ol><div style="margin-top:14px"><button type="button" class="btn navy" id="btnConfirmRank">Confirm this order</button><span class="rank-status' + (a.confirmed ? "" : " no") + '" id="rankStatus">' + (a.confirmed ? "Order saved" : "Not confirmed yet") + "</span></div>";
+    } else if (q.type === "entry") {
+      h += '<div class="entry">';
+      q.fields.forEach(function (f, k) {
+        h += '<div class="fg"><label for="ent' + k + '">' + esc(f.label) + '</label><input type="text" id="ent' + k + '" data-k="' + k + '" value="' + esc(S.ans[i][k] || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false"><div style="font-size:11px;color:#7A8BA3;margin-top:4px">' + esc(f.hint) + "</div></div>";
+      });
+      h += "</div>";
+    }
+
+    h += '<div class="nav"><button type="button" class="btn ghost" id="btnPrev"' + (i === 0 ? " disabled" : "") + ">Previous</button>" +
+      (i < QUESTIONS.length - 1 ? '<button type="button" class="btn primary" id="btnNext">Next question</button>' : '<button type="button" class="btn primary" id="btnFinishTop">Review and finish</button>') + "</div>";
+    $("qBody").innerHTML = h;
+    renderMap();
+  }
+
+  function renderMap() {
+    var h = "";
+    COMPETENCIES.forEach(function (c) {
+      h += '<div class="map-sec"><div class="nm">' + esc(c.name) + "</div>";
+      QUESTIONS.forEach(function (q, i) {
+        if (q.sec !== c.key) return;
+        var cls = "dot" + (answered(i) ? " done" : "") + (i === S.idx ? " cur" : "") + (missing.indexOf(i) !== -1 && !answered(i) ? " miss" : "");
+        h += '<button type="button" class="' + cls + '" data-go="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + "</button>";
+      });
+      h += "</div>";
+    });
+    h += '<div class="finish-box" id="finishBox">';
+    if (pendingFinish) {
+      h += '<div class="callout warn"><strong>Finish now?</strong> The timer stops, your answers lock, and your score appears. You cannot change answers afterward.</div>' +
+        '<div class="btn-row"><button type="button" class="btn primary" id="btnFinishYes">Yes, finish assessment</button><button type="button" class="btn ghost" id="btnFinishNo">Keep working</button></div>';
+    } else if (missing.length) {
+      h += '<div class="callout alert"><strong>' + missing.length + ' question' + (missing.length > 1 ? "s need" : " needs") + ' an answer:</strong> ' + missing.map(function (m) { return m + 1; }).join(", ") + ". Select a red number to jump there.</div>" +
+        '<div class="btn-row"><button type="button" class="btn navy" id="btnFinish">Finish assessment</button></div>';
+    } else {
+      h += '<div class="btn-row"><button type="button" class="btn navy" id="btnFinish">Finish assessment</button></div>';
+    }
+    h += "</div>";
+    $("qMap").innerHTML = h;
+  }
+
+  function tryFinish() {
+    leaveQ(); curStart = Date.now();
+    missing = [];
+    for (var i = 0; i < QUESTIONS.length; i++) if (!answered(i)) missing.push(i);
+    pendingFinish = missing.length === 0;
+    renderMap();
+    $("qMap").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (S.stage !== "quiz") return;
+    var i = S.idx, q = QUESTIONS[i];
+    if (t.classList.contains("opt")) {
+      var k = parseInt(t.getAttribute("data-k"), 10);
+      if (S.ans[i] !== undefined && S.ans[i] !== k) S.changes++;
+      S.ans[i] = k; save(); renderQuiz(); return;
+    }
+    if (t.hasAttribute("data-mv")) {
+      var p = parseInt(t.getAttribute("data-p"), 10), d = parseInt(t.getAttribute("data-mv"), 10), a = S.ans[i], o = a.order;
+      var np = p + d; if (np < 0 || np >= o.length) return;
+      var tmp = o[p]; o[p] = o[np]; o[np] = tmp;
+      if (a.confirmed) S.changes++;
+      a.confirmed = false; save(); renderQuiz();
+      var nb = document.querySelector('.rank button[data-p="' + np + '"][data-mv="' + d + '"]') || document.querySelector('.rank button[data-p="' + np + '"]');
+      if (nb) nb.focus();
+      return;
+    }
+    if (t.id === "btnConfirmRank") { S.ans[i].confirmed = true; save(); renderQuiz(); return; }
+    if (t.id === "btnPrev") return goto(i - 1);
+    if (t.id === "btnNext") return goto(i + 1);
+    if (t.id === "btnFinishTop" || t.id === "btnFinish") return tryFinish();
+    if (t.id === "btnFinishNo") { pendingFinish = false; renderMap(); return; }
+    if (t.id === "btnFinishYes") { finish(); return; }
+    if (t.hasAttribute("data-go")) { pendingFinish = false; goto(parseInt(t.getAttribute("data-go"), 10)); return; }
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (S.stage !== "quiz" || !el.hasAttribute || !el.hasAttribute("data-k") || el.tagName !== "INPUT") return;
+    var i = S.idx, k = parseInt(el.getAttribute("data-k"), 10);
+    S.ans[i][k] = el.value; save();
+    $("progTxt").textContent = "Question " + (i + 1) + " of " + QUESTIONS.length + "  |  " + answeredCount() + " answered";
+    $("barFill").style.width = (answeredCount() / QUESTIONS.length * 100) + "%";
+    var dots = document.querySelectorAll(".dot"); dots.forEach(function (d) { var n = parseInt(d.getAttribute("data-go"), 10); d.classList.toggle("done", answered(n)); });
+  });
+
+  document.addEventListener("visibilitychange", function () { if (document.hidden && (S.stage === "quiz" || S.stage === "brief")) { S.leaves++; save(); } });
+
+  // ===== Finish and results =====
+  function finish() {
+    leaveQ(); S.endTs = Date.now(); S.stage = "result"; pendingFinish = false; save(); enterStage();
+  }
+
+  function mailtoHref(R) {
+    var band = bandOf(R.total);
+    var flagged = R.comps.filter(function (x) { return x.flag; }).map(function (x) { return x.c.name; });
+    var body = "Hello Tom,\n\nI completed the CareCoach Assessment.\n\n" +
+      "Name: " + S.name + "\nEmail: " + S.email + "\nVersion: " + VERSION + "\n" +
+      "Weighted score: " + R.total.toFixed(1) + " out of 100 (" + band.name + ")\n" +
+      "Elapsed time: " + fmtDur(elapsed()) + "\n" +
+      "Critical judgment flags: " + R.flags.length + "\n" +
+      "Competency follow-up flags: " + (flagged.length ? flagged.join(", ") : "none") + "\n\n" +
+      "My PDF results are attached.\n\nThank you,\n" + S.name;
+    return "mailto:" + RESULT_EMAIL + "?subject=" + encodeURIComponent("CareCoach Assessment Result: " + S.name) + "&body=" + encodeURIComponent(body);
+  }
+
+  function renderResult() {
+    var R = compute(), band = bandOf(R.total);
+    var h = '<span class="issue-tag">Assessment complete</span><h1>Your <span>results</span></h1>';
+    h += '<p class="lead">' + esc(S.name) + " &middot; " + esc(S.email) + "<br>Started " + esc(fmtTime(S.startTs)) + " &middot; Finished " + esc(fmtTime(S.endTs)) + " &middot; Elapsed " + fmtDur(elapsed()) + "</p>";
+    h += '<div class="score-hero"><div class="ring"><b>' + R.total.toFixed(1) + "</b><span>out of 100</span></div><div><div class=\"band\">" + esc(band.name) + "</div>" +
+      '<p style="margin:0">Provisional band: ' + esc(band.short) + ". These bands have not been validated against CareCoach job performance. They support a human review and do not decide hiring or employment outcomes.</p></div></div>";
+
+    h += "<h2>Scores by area</h2>";
+    R.comps.forEach(function (x) {
+      var pct = Math.round(x.earned / x.n * 100);
+      h += '<div class="comp-row' + (x.flag ? " flag" : "") + '"><div class="nm">' + esc(x.c.name) + '</div><div class="meter"><i style="width:' + pct + '%"></i></div><div class="pts">' + x.points.toFixed(1) + " / " + x.c.weight.toFixed(1) + "</div></div>";
+    });
+
+    h += "<h2>Critical judgment items</h2>";
+    if (R.flags.length) {
+      R.flags.forEach(function (i) { h += '<div class="flagcard"><b>Review flag, question ' + (i + 1) + ":</b> " + esc(QUESTIONS[i].title) + ".</div>"; });
+    } else h += '<div class="okcard">No critical judgment flags.</div>';
+
+    var fl = R.comps.filter(function (x) { return x.flag; });
+    if (fl.length) {
+      h += "<h2>Suggested follow-up for the interview</h2>";
+      fl.forEach(function (x) { h += '<div class="callout info"><strong>' + esc(x.c.name) + ":</strong> " + esc(x.c.interview) + "</div>"; });
+    }
+
+    h += "<h2>Send your result</h2>";
+    h += '<ol class="step-list"><li>Select <b>Download PDF</b> and save the file.</li><li>Select <b>Send result</b>. Your email app opens a message to ' + RESULT_EMAIL + ".</li><li>Attach the PDF you downloaded, then send the email from your own account.</li></ol>";
+    h += '<div class="callout warn">The Send result button does not attach the PDF or send the message for you. You must attach the file and send it yourself.</div>';
+    h += '<div class="btn-row"><button type="button" class="btn primary" id="btnPdf">Download PDF</button><a class="btn navy" id="lnkSend" href="' + mailtoHref(R) + '">Send result</a></div><div class="err" id="pdfMsg"></div>';
+
+    h += '<details class="resp"><summary>Review the questions you answered</summary>';
+    QUESTIONS.forEach(function (q, i) { h += '<div class="resp-item"><b>' + (i + 1) + ". " + esc(q.title) + "</b><br>" + esc(describeAnswer(i)) + "</div>"; });
+    h += "</details>";
+    $("screen-result").innerHTML = h;
+    $("btnPdf").addEventListener("click", function () { makePDF(R); });
+    return R;
+  }
+
+  function describeAnswer(i) {
+    var q = QUESTIONS[i], a = S.ans[i];
+    if (q.type === "mc") { var pos = S.orders[i].indexOf(a); return "Your answer: " + (pos < 0 ? "none" : LETTERS[pos] + ". " + q.options[a]); }
+    if (q.type === "rank") return "Your order: " + a.order.map(function (o, p) { return (p + 1) + ") " + q.items[o]; }).join("  ");
+    return "Your entries: " + q.fields.map(function (f, k) { return f.label + ": " + (a[k] || ""); }).join("; ");
+  }
+
+  // ===== PDF =====
+  function makePDF(R) {
+    if (!window.jspdf || !window.jspdf.jsPDF) { $("pdfMsg").textContent = "The PDF library did not load. Check your connection and try again, or use your browser's Print command and choose Save as PDF."; return; }
+    var doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
+    var PW = 612, PH = 792, M = 48, CW = PW - 2 * M, y = 0;
+    var ORANGE = [245, 118, 0], NAVY = [26, 54, 92], BODY = [45, 74, 111], RED = [185, 28, 28], GREEN = [27, 122, 61];
+    var band = bandOf(R.total);
+
+    function need(hh) { if (y + hh > PH - 54) { doc.addPage(); y = M; } }
+    function para(str, o) {
+      o = o || {}; var size = o.size || 9.5, indent = o.indent || 0;
+      doc.setFont("helvetica", o.bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor.apply(doc, o.color || BODY);
+      var lines = doc.splitTextToSize(String(str), CW - indent), lh = size * 1.38;
+      lines.forEach(function (l) { need(lh); doc.text(l, M + indent, y); y += lh; });
+      y += (o.gap === undefined ? 3 : o.gap);
+    }
+    function head(str) { need(36); y += 8; doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor.apply(doc, NAVY); doc.text(str, M, y); y += 5; doc.setDrawColor.apply(doc, ORANGE); doc.setLineWidth(1.4); doc.line(M, y, M + CW, y); y += 15; }
+
+    // Header band
+    doc.setFillColor.apply(doc, ORANGE); doc.rect(0, 0, PW, 70, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(24); doc.setTextColor(255, 255, 255); doc.text("alice.", M, 44);
+    var w = doc.getTextWidth("alice."); doc.setFont("helvetica", "normal"); doc.setTextColor.apply(doc, NAVY); doc.text("care", M + w, 44);
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("CareCoach Assessment Results", PW - M, 36, { align: "right" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.text("Version " + VERSION + "  |  Licensed HCO #344700080", PW - M, 52, { align: "right" });
+    y = 96;
+
+    head("Candidate");
+    para("Name: " + S.name, { bold: true, gap: 1 });
+    para("Email: " + S.email, { gap: 1 });
+    para("Assessment version: " + VERSION, { gap: 1 });
+    para("Started: " + fmtTime(S.startTs) + " (" + tz() + ")", { gap: 1 });
+    para("Completed: " + fmtTime(S.endTs) + " (" + tz() + ")", { gap: 1 });
+    para("Total elapsed time: " + fmtDur(elapsed()) + ". Elapsed time does not affect the score.", { gap: 4 });
+
+    head("Score");
+    para("Weighted score: " + R.total.toFixed(1) + " out of 100", { bold: true, size: 13, color: NAVY, gap: 2 });
+    para("Points earned: " + R.earnedAll.toFixed(1) + " of " + QUESTIONS.length + " (ranking and typed-entry items can earn partial credit)", { gap: 2 });
+    para("Provisional band: " + band.name + " (" + band.short + "). These bands have not been validated against CareCoach job performance and support human review only.", { gap: 4 });
+
+    head("Scores by competency");
+    need(20); doc.setFillColor(238, 243, 250); doc.rect(M, y - 11, CW, 17, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor.apply(doc, NAVY);
+    doc.text("Competency", M + 6, y); doc.text("Correct of 5", M + 300, y); doc.text("Score", M + 385, y); doc.text("Follow-up", M + 445, y); y += 17;
+    R.comps.forEach(function (x) {
+      need(18); doc.setFont("helvetica", x.flag ? "bold" : "normal"); doc.setFontSize(9); doc.setTextColor.apply(doc, x.flag ? RED : BODY);
+      doc.text(x.c.name, M + 6, y); doc.text(x.earned.toFixed(1), M + 300, y); doc.text(x.points.toFixed(1) + " / " + x.c.weight.toFixed(1), M + 385, y); doc.text(x.flag ? "Flagged" : "None", M + 445, y);
+      doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.5); doc.line(M, y + 6, M + CW, y + 6); y += 17;
+    });
+    y += 2;
+
+    head("Critical judgment flags");
+    if (R.flags.length) R.flags.forEach(function (i) { para("Review flag, question " + (i + 1) + ": " + QUESTIONS[i].title, { color: RED, bold: true, gap: 2 }); });
+    else para("No critical judgment flags.", { color: GREEN, bold: true });
+    para("Critical items: questions " + QUESTIONS.map(function (q, i) { return q.critical ? i + 1 : null; }).filter(Boolean).join(", ") + ".", { size: 8.5, gap: 4 });
+
+    var fl = R.comps.filter(function (x) { return x.flag; });
+    if (fl.length) {
+      head("Suggested interview follow-up");
+      fl.forEach(function (x) { para(x.c.name + " (" + x.c.fixes + ")", { bold: true, color: NAVY, gap: 1 }); para(x.c.interview, { indent: 10, gap: 5 }); });
+    }
+
+    head("Integrity indicators (informational only, not scored)");
+    var times = QUESTIONS.map(function (q, i) { return S.ms[i] || 0; });
+    var totalQ = times.reduce(function (a, b) { return a + b; }, 0);
+    var fast = times.filter(function (t) { return t < 5000; }).length;
+    para("Times the page lost focus or the candidate switched tabs: " + S.leaves, { gap: 1 });
+    para("Answers changed after selection: " + S.changes, { gap: 1 });
+    para("Time spent reading the briefing: " + fmtDur(S.briefMs), { gap: 1 });
+    para("Time actively on question screens: " + fmtDur(totalQ) + ". Questions viewed for under 5 seconds: " + fast + ".", { gap: 4 });
+
+    head("Scenarios and responses");
+    var lastSec = "";
+    QUESTIONS.forEach(function (q, i) {
+      var c = compOf(q.sec);
+      if (c.key !== lastSec) { lastSec = c.key; need(28); y += 4; para(c.name.toUpperCase() + " (" + c.weight.toFixed(1) + " points)", { bold: true, color: ORANGE, size: 10, gap: 4 }); }
+      var pts = R.items[i].pts;
+      var res = pts === 1 ? "Correct" : (pts === 0 ? "Incorrect" : "Partial credit (" + Math.round(pts * 100) + " percent)");
+      need(60);
+      para((i + 1) + ". " + q.title + (q.critical ? "  [critical item]" : ""), { bold: true, color: NAVY, size: 10.5, gap: 2 });
+      para(q.stem, { gap: 2 });
+      if (q.context) q.context.forEach(function (b) { para(b.label + ": " + b.text.replace(/\n/g, " | "), { indent: 10, size: 9, gap: 2 }); });
+      if (q.ask) para(q.ask, { bold: true, gap: 2 });
+      if (q.type === "mc") {
+        S.orders[i].forEach(function (orig, pos) {
+          var sel = S.ans[i] === orig;
+          para((sel ? "[SELECTED] " : "") + LETTERS[pos] + ". " + q.options[orig], { indent: 10, bold: sel, gap: 1.5 });
+        });
+      } else if (q.type === "rank") {
+        para("Candidate's order, first action at the top:", { indent: 10, gap: 1.5 });
+        S.ans[i].order.forEach(function (orig, pos) { para((pos + 1) + ". " + q.items[orig], { indent: 20, gap: 1.5 }); });
+      } else {
+        q.fields.forEach(function (f, k) { para(f.label + ": " + (S.ans[i][k] || "(blank)"), { indent: 10, gap: 1.5 }); });
+      }
+      para("Result: " + res, { bold: true, color: pts === 1 ? GREEN : RED, gap: 2 });
+      if (REVEAL_KEY) {
+        if (q.type === "mc") para("Correct answer: " + q.options[0], { indent: 10, gap: 1.5 });
+        if (q.type === "rank") para("Correct order: " + q.items.map(function (t, p) { return (p + 1) + ") " + t; }).join(" "), { indent: 10, gap: 1.5 });
+        if (q.type === "entry") para("Accepted answers: " + q.fields.map(function (f) { return f.label + " = " + f.accept[0]; }).join("; "), { indent: 10, gap: 1.5 });
+        para("Why: " + q.why, { indent: 10, size: 9, gap: 2 });
+      }
+      para("What this assesses: " + q.assesses, { indent: 10, size: 8.5, color: [122, 139, 163], gap: 2 });
+      if (q.source && q.source.url) para("Procedure source: " + q.source.label + " " + q.source.url, { indent: 10, size: 8.5, color: [29, 78, 216], gap: 2 });
+      else if (q.source) para("Procedure source: " + q.source.label, { indent: 10, size: 8.5, color: [122, 139, 163], gap: 2 });
+      y += 5;
+    });
+
+    var n = doc.getNumberOfPages();
+    for (var p = 1; p <= n; p++) {
+      doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(122, 139, 163);
+      doc.text("alice.care CareCoach Assessment  |  " + S.name + "  |  Page " + p + " of " + n, M, PH - 26);
+      doc.text("Provisional results for human review", PW - M, PH - 26, { align: "right" });
+    }
+    var safe = S.name.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "Candidate";
+    var d = new Date(S.endTs), stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    doc.save("CareCoach_Assessment_" + safe + "_" + stamp + ".pdf");
+    $("pdfMsg").style.color = "#1B7A3D"; $("pdfMsg").textContent = "PDF downloaded. Now select Send result and attach the file.";
+  }
+
+  // ===== Stage router =====
+  function enterStage() {
+    if (S.stage === "intro") { show("intro"); return; }
+    if (S.stage === "brief") { renderBrief(); show("brief"); return; }
+    if (S.stage === "quiz") { show("quiz"); startTimer(); renderQuiz(); return; }
+    if (S.stage === "result") { renderResult(); show("result"); return; }
+  }
+  window.__cc = { get S() { return S; }, compute: compute, QUESTIONS: QUESTIONS };
+  enterStage();
+})();
+</script>
+</body>
+</html>
