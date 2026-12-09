@@ -120,6 +120,75 @@
             font-weight: 700;
         }
         
+        .totals-section {
+            padding: 20px 30px 25px;
+            background: white;
+            border-bottom: 2px solid #E5ECF3;
+        }
+
+        .totals-title {
+            font-size: 16px;
+            color: #1A365C;
+            font-weight: 600;
+        }
+
+        .totals-scope {
+            font-size: 13px;
+            color: #3D3D3D;
+            margin: 4px 0 15px;
+        }
+
+        .totals-scope strong {
+            color: #F57600;
+        }
+
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .total-card {
+            background: #E5ECF3;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #62B790;
+        }
+
+        .total-card.sick {
+            border-left-color: #FF7475;
+        }
+
+        .total-card.combined {
+            border-left-color: #1A365C;
+        }
+
+        .total-card h3 {
+            font-size: 12px;
+            color: #3D3D3D;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .total-card .number {
+            font-size: 28px;
+            color: #1A365C;
+            font-weight: 700;
+        }
+
+        .total-card .sub {
+            font-size: 12px;
+            color: #3D3D3D;
+            margin-top: 4px;
+        }
+
+        .totals-note {
+            font-size: 12px;
+            color: #856404;
+            margin-top: 12px;
+        }
+
         .filters-section {
             padding: 25px 30px;
             background: white;
@@ -760,6 +829,29 @@
             <p><strong>Approved:</strong> Vacation/sick hours will be paid based on accrued available hours and company policy.</p>
         </div>
         
+        <div class="totals-section">
+            <div class="totals-title">Approved Hours Totals</div>
+            <div class="totals-scope" id="totalsScope"></div>
+            <div class="totals-grid">
+                <div class="total-card sick">
+                    <h3>Approved Sick Hours</h3>
+                    <div class="number" id="totalApprovedSick">0.00</div>
+                    <div class="sub" id="totalApprovedSickCount">0 requests</div>
+                </div>
+                <div class="total-card">
+                    <h3>Approved Vacation Hours</h3>
+                    <div class="number" id="totalApprovedVacation">0.00</div>
+                    <div class="sub" id="totalApprovedVacationCount">0 requests</div>
+                </div>
+                <div class="total-card combined">
+                    <h3>Total Approved Hours</h3>
+                    <div class="number" id="totalApprovedAll">0.00</div>
+                    <div class="sub">Sick plus vacation</div>
+                </div>
+            </div>
+            <div class="totals-note" id="totalsNote" style="display: none;"></div>
+        </div>
+
         <div class="filters-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <div class="filters-title">Filter Requests</div>
@@ -770,8 +862,15 @@
             
             <div class="filters-grid">
                 <div class="filter-group">
-                    <label for="filterEmployeeId">Employee ID</label>
-                    <input type="text" id="filterEmployeeId" placeholder="Search by ID...">
+                    <label for="filterEmployeeId">Employee Number</label>
+                    <input type="text" id="filterEmployeeId" placeholder="Enter employee number..." onkeydown="if (event.key === 'Enter') applyFilters();">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterYear">Year</label>
+                    <select id="filterYear">
+                        <option value="">All Years</option>
+                    </select>
                 </div>
                 
                 <div class="filter-group">
@@ -944,8 +1043,8 @@
                         var result = JSON.parse(text);
                         if (result.success) {
                             requests = result.requests;
-                            filteredRequests = requests;
-                            displayRequests();
+                            populateYearFilter();
+                            applyFilters();
                             updateStats();
                         } else {
                             requestsTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: #FF7475;">Error loading requests: ' + (result.error || 'Unknown error') + '</td></tr>';
@@ -966,7 +1065,8 @@
             var filterCount = document.getElementById('filterCount');
             
             filterCount.innerHTML = 'Showing <span style="color: #F57600; font-weight: 700;">' + filteredRequests.length + '</span> requests';
-            
+            updateApprovedTotals();
+
             if (filteredRequests.length === 0) {
                 requestsTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: #3D3D3D;">No requests found</td></tr>';
                 return;
@@ -1022,6 +1122,107 @@
             requestsTableBody.innerHTML = html;
         }
         
+        // Year of a request, based on its request date (falls back to the year in weekYear, e.g. "47-2024")
+        function getRequestYear(req) {
+            if (req.requestDate) {
+                var d = new Date(req.requestDate);
+                if (!isNaN(d.getTime())) {
+                    return String(d.getFullYear());
+                }
+            }
+            if (req.weekYear) {
+                var parts = req.weekYear.split('-');
+                if (parts.length === 2 && parts[1]) {
+                    return parts[1];
+                }
+            }
+            return '';
+        }
+
+        // Fill the Year dropdown with every year found in the data, newest first
+        function populateYearFilter() {
+            var select = document.getElementById('filterYear');
+            var previous = select.value;
+            var seen = {};
+            var years = [];
+
+            for (var i = 0; i < requests.length; i++) {
+                var y = getRequestYear(requests[i]);
+                if (y && !seen[y]) {
+                    seen[y] = true;
+                    years.push(y);
+                }
+            }
+            years.sort(function(a, b) { return b - a; });
+
+            var html = '<option value="">All Years</option>';
+            for (var j = 0; j < years.length; j++) {
+                html += '<option value="' + years[j] + '">' + years[j] + '</option>';
+            }
+            select.innerHTML = html;
+
+            if (previous && seen[previous]) {
+                select.value = previous;
+            }
+        }
+
+        function toHours(value) {
+            var n = parseFloat(value);
+            return isNaN(n) ? 0 : n;
+        }
+
+        // Total approved sick and vacation hours for whatever is currently filtered
+        function updateApprovedTotals() {
+            var sickTotal = 0;
+            var vacationTotal = 0;
+            var sickCount = 0;
+            var vacationCount = 0;
+            var excludedNoAccrual = 0;
+
+            for (var i = 0; i < filteredRequests.length; i++) {
+                var req = filteredRequests[i];
+
+                if (req.approvalStatus !== 'approved' || req.rejectionStatus === 'rejected') {
+                    continue;
+                }
+
+                // Same rule as the Paychex export: skip requests that do not use accrued time
+                if (req.noAccruedTime) {
+                    excludedNoAccrual++;
+                    continue;
+                }
+
+                if (req.requestType === 'sick') {
+                    sickTotal += toHours(req.approvedHours);
+                    sickCount++;
+                } else if (req.requestType === 'vacation') {
+                    vacationTotal += toHours(req.approvedHours);
+                    vacationCount++;
+                }
+            }
+
+            document.getElementById('totalApprovedSick').textContent = sickTotal.toFixed(2);
+            document.getElementById('totalApprovedVacation').textContent = vacationTotal.toFixed(2);
+            document.getElementById('totalApprovedAll').textContent = (sickTotal + vacationTotal).toFixed(2);
+            document.getElementById('totalApprovedSickCount').textContent = sickCount + (sickCount === 1 ? ' approved request' : ' approved requests');
+            document.getElementById('totalApprovedVacationCount').textContent = vacationCount + (vacationCount === 1 ? ' approved request' : ' approved requests');
+
+            // Describe what the totals cover
+            var year = document.getElementById('filterYear').value;
+            var empId = document.getElementById('filterEmployeeId').value.trim();
+            var scope = '<strong>' + (year ? year : 'All years') + '</strong> | ' +
+                (empId ? 'Employee <strong>' + empId.replace(/</g, '&lt;') + '</strong>' : '<strong>All employees</strong>');
+            document.getElementById('totalsScope').innerHTML = scope;
+
+            var note = document.getElementById('totalsNote');
+            if (excludedNoAccrual > 0) {
+                note.textContent = excludedNoAccrual + ' approved request(s) excluded because the employee opted out of using accrued time.';
+                note.style.display = 'block';
+            } else {
+                note.style.display = 'none';
+            }
+        }
+
         function sortTable(column) {
             // If clicking the same column, toggle direction
             if (currentSortColumn === column) {
@@ -1347,11 +1548,15 @@
             var filterWeek = document.getElementById('filterWeek').value.trim();
             var filterType = document.getElementById('filterType').value;
             var filterStatus = document.getElementById('filterStatus').value;
-            
+            var filterYear = document.getElementById('filterYear').value;
+
             filteredRequests = requests.filter(function(req) {
-                var matchId = !filterEmployeeId || 
-                    (req.employeeId && req.employeeId.toLowerCase().indexOf(filterEmployeeId) !== -1);
-                
+                // Exact employee number match, so totals never mix in a similar number (e.g. 10 and 101)
+                var matchId = !filterEmployeeId ||
+                    (req.employeeId && String(req.employeeId).toLowerCase().trim() === filterEmployeeId);
+
+                var matchYear = !filterYear || getRequestYear(req) === filterYear;
+
                 var matchWeek = !filterWeek || 
                     (req.weekYear && req.weekYear === filterWeek);
                 
@@ -1372,7 +1577,7 @@
                     matchStatus = req.rejectionStatus === 'rejected';
                 }
                 
-                return matchId && matchWeek && matchType && matchStatus;
+                return matchId && matchYear && matchWeek && matchType && matchStatus;
             });
             
             displayRequests();
@@ -1381,6 +1586,7 @@
         function clearFilters() {
             document.getElementById('filterEmployeeId').value = '';
             document.getElementById('filterWeek').value = '';
+            document.getElementById('filterYear').value = '';
             document.getElementById('filterType').value = '';
             document.getElementById('filterStatus').value = '';
             
@@ -1436,7 +1642,7 @@
                 
                 // Sum approved hours (only for approved requests)
                 if (req.approvalStatus === 'approved') {
-                    aggregatedData[key].totalApproved += (req.approvedHours || 0);
+                    aggregatedData[key].totalApproved += toHours(req.approvedHours);
                 }
             }
             
